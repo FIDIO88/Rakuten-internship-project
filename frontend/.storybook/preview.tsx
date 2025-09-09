@@ -6,6 +6,8 @@ import { themes } from "storybook/theming";
 import { DocsContainer } from "@storybook/addon-docs/blocks";
 import "./storybook-styles.css"; // Storybook 専用 CSS
 import React from "react";
+import { ChakraProvider } from "@chakra-ui/react";
+import { system } from "../src/styles/chakra-theme";
 
 const PreviewContainer = ({ children, context, ...props }) => {
   // theme className は withThemeByClassName decorator が body に付与
@@ -56,7 +58,11 @@ export const decorators = [
       document.body.classList.remove("light", "dark");
       document.body.classList.add(theme);
     }
-    return <Story />;
+    return (
+      <ChakraProvider value={system}>
+        <Story />
+      </ChakraProvider>
+    );
   },
 ];
 
