@@ -1,3 +1,5 @@
+import "@valibot/i18n/ja"; // Valibot 日本語メッセージを登録
+import * as v from "valibot";
 import { Hono } from "hono";
 import { logger } from "hono/logger";
 import { secureHeaders } from "hono/secure-headers";
@@ -8,6 +10,9 @@ import { app as v1Router } from "@routes/v1/index";
 import { openAPIRouteHandler } from "hono-openapi";
 import { StatusCode } from "~/utils/StatusCode";
 import { Scalar } from "@scalar/hono-api-reference";
+
+// Valibot のメッセージ言語を日本語に固定
+v.setGlobalConfig({ lang: "ja" });
 
 process.on("uncaughtException", (error) => {
   // AbortErrorや接続切断エラーの場合はログを抑制
@@ -70,7 +75,7 @@ app.use(
     referrerPolicy: "strict-origin-when-cross-origin",
     permissionsPolicy: { geolocation: [], microphone: [], camera: [] },
     xFrameOptions: process.env.NODE_ENV === "production" ? "DENY" : undefined,
-  })
+  }),
 );
 
 // TODO :need to modify
@@ -99,7 +104,7 @@ if (process.env.NODE_ENV === "development") {
         },
         servers: [{ url: "http://localhost:3000", description: "API Server" }],
       },
-    })
+    }),
   );
   app.get(
     "/docs",
@@ -107,7 +112,7 @@ if (process.env.NODE_ENV === "development") {
       return {
         url: "/api/openapi",
       };
-    })
+    }),
   );
   console.log("Documentation available at http://localhost:3000/api/docs");
 }
@@ -149,5 +154,5 @@ Bun.serve({
 });
 
 console.log(
-  "Server started at http://localhost:4000/api and is proxied to http://localhost:3000/api"
+  "Server started at http://localhost:4000/api and is proxied to http://localhost:3000/api",
 );
