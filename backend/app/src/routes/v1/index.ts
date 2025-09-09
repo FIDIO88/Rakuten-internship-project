@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { app as usersRouter } from "~/routes/v1/user";
-
+import { app as authRouter } from "@routes/v1/auth";
 export const app = new Hono();
 
 app.get("/", (c) => {
@@ -8,3 +8,4 @@ app.get("/", (c) => {
 });
 
 app.route("/user", usersRouter);
+app.route("/auth", authRouter);
