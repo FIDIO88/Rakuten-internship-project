@@ -191,3 +191,39 @@ export const updateStockItem = async (
     return { success: false, error: "在庫アイテムの更新に失敗しました" };
   }
 };
+
+/**
+ * 在庫アイテム削除（論理削除相当）
+ * 実体は残し、在庫数を 0 にする。
+ */
+export const deleteStockItem = async (
+  userId: string,
+  itemId: string,
+): Promise<{ success: true } | { success: false; error: string }> => {
+  try {
+    // 所有確認
+    const owner = await db
+      .select({ itemId: stockItems.stock_item_id })
+      .from(stockItems)
+      .innerJoin(stock, eq(stockItems.stock_id, stock.stock_id))
+      .where(
+        and(eq(stock.user_id, userId), eq(stockItems.stock_item_id, itemId)),
+      )
+      .limit(1);
+
+    if (owner.length === 0) {
+      return { success: false, error: "対象の在庫アイテムが見つかりません" };
+    }
+
+    // 在庫数を 0 に更新
+    await db
+      .update(stockItems)
+      .set({ stock_amount: 0 })
+      .where(eq(stockItems.stock_item_id, itemId));
+
+    return { success: true };
+  } catch (error) {
+    console.error("在庫アイテムの削除(0化)に失敗", error);
+    return { success: false, error: "在庫アイテムの削除に失敗しました" };
+  }
+};

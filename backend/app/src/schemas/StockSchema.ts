@@ -67,3 +67,13 @@ export const updateStockItemResponseSchema = v.object({
   success: v.boolean(),
   data: v.object({ item_id: v.string() }),
 });
+
+// 在庫アイテム削除: リクエスト/レスポンススキーマ（在庫数を0に）
+export const deleteStockItemSchema = v.object({
+  item_id: v.pipe(v.string(), v.minLength(1)),
+});
+
+export const deleteStockItemResponseSchema = v.object({
+  success: v.boolean(),
+  data: v.object({ item_id: v.string() }),
+});

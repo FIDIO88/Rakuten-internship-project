@@ -8,12 +8,15 @@ import {
   addStockItemSchema,
   updateStockItemSchema,
   updateStockItemResponseSchema,
+  deleteStockItemSchema,
+  deleteStockItemResponseSchema,
 } from "@schemas/StockSchema";
 import {
   getStockItems,
   addStockItem,
   Stock,
   updateStockItem,
+  deleteStockItem,
 } from "@features/stock";
 import { InferOutput } from "valibot";
 
@@ -203,6 +206,60 @@ app.post(
 
     if (result.success) {
       const response: UpdateResponse = {
+        success: true,
+        data: { item_id: itemId },
+      };
+      return c.json(response, StatusCode.OK);
+    }
+
+    const response: errorResponse = { success: false, message: result.error };
+    return c.json(response, StatusCode.BAD_REQUEST);
+  },
+);
+
+app.delete(
+  "delete",
+  describeRoute({
+    tags: ["Stock"],
+    summary: "在庫アイテム削除（在庫数を0に）",
+    description:
+      "指定アイテムの在庫数を0にして一覧から非表示にします。実体は保持します。",
+    responses: {
+      200: {
+        description: "削除成功",
+        content: {
+          "application/json": {
+            schema: resolver(deleteStockItemResponseSchema),
+          },
+        },
+      },
+      400: {
+        description: "リクエストエラー",
+        content: { "application/json": { schema: resolver(ErrorSchema) } },
+      },
+      401: {
+        description: "認証エラー",
+        content: { "application/json": { schema: resolver(ErrorSchema) } },
+      },
+      500: {
+        description: "サーバーエラー",
+        content: { "application/json": { schema: resolver(ErrorSchema) } },
+      },
+    },
+  }),
+  validator("json", deleteStockItemSchema),
+  async (c) => {
+    const userId = c.get("userId");
+    const body = c.req.valid("json");
+    const itemId: string = body.item_id;
+
+    const result = await deleteStockItem(userId, itemId);
+
+    type DeleteResponse = InferOutput<typeof deleteStockItemResponseSchema>;
+    type errorResponse = InferOutput<typeof ErrorSchema>;
+
+    if (result.success) {
+      const response: DeleteResponse = {
         success: true,
         data: { item_id: itemId },
       };
