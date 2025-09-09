@@ -61,7 +61,13 @@ export const CategorySection = ({
 
       {/* 物资列表 */}
       {supplies.length > 0 ? (
-        <SimpleGrid columns={{ base: 1, md: 2 }} gap={3}>
+        <SimpleGrid
+          columns={{
+            base: 1,
+            md: supplies.length === 1 ? 1 : 2,
+          }}
+          gap={3}
+        >
           {supplies.map((supply, index) => (
             <SupplyCard
               key={`${supply.category}-${supply.item}`}
