@@ -1,14 +1,7 @@
-import { get } from "@team5/params";
 import { Hono } from "hono";
-import { getCookie } from "hono/cookie";
 import { describeRoute, resolver } from "hono-openapi";
-import { verifyJWT } from "~/utils/auth/user-auth";
 import { StatusCode } from "~/utils/StatusCode";
 import { ErrorSchema } from "@schemas/ErrorSchema";
-import {
-  authMeResponseSchema,
-  authNicknameResponseSchema,
-} from "@schemas/AuthSchemas";
 import { getStockItemsResponseSchema } from "@schemas/StockSchema";
 import { getStockItems } from "@features/stock";
 import { InferOutput } from "valibot";
