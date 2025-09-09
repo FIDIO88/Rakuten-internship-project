@@ -5,8 +5,6 @@ import { asc, eq, and, gte, gt } from "drizzle-orm";
 import { stock, stockItems } from "@drizzle/schemas/users";
 
 export type Stock = {
-  stock_id: string;
-  user_id: string;
   category_name: Category;
   item_name: string;
   rakuten_product_id?: string;
@@ -26,8 +24,6 @@ export const getStockItems = async (
   // StockテーブルとstockItemsテーブルを結合して、ユーザーの在庫アイテムを取得
   const result = await db
     .select({
-      stock_id: stock.stock_id,
-      user_id: stock.user_id,
       stock_item_id: stockItems.stock_item_id,
       category_name: stockItems.category_name,
       item_name: stockItems.item_name,
@@ -45,8 +41,6 @@ export const getStockItems = async (
     .orderBy(asc(stockItems.category_name), asc(stockItems.expire_date));
 
   return result.map((row) => ({
-    stock_id: row.stock_id,
-    user_id: row.user_id,
     item_id: row.stock_item_id,
     category_name: row.category_name as Category,
     item_name: row.item_name,
