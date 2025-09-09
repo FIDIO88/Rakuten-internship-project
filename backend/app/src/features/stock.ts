@@ -17,6 +17,10 @@ export type Stock = {
 
 export type StockWithItemId = Stock & { item_id: string };
 
+// 空文字列を null に正規化
+const toNullIfEmpty = (v?: string | null) =>
+  v === undefined || v === null || v === "" ? null : v;
+
 export const getStockItems = async (
   userId: string,
 ): Promise<StockWithItemId[]> => {
@@ -80,13 +84,13 @@ export const addStockItem = async (
         stock_id: stockId,
         category_name: item.category_name,
         item_name: item.item_name,
-        rakuten_product_id: item.rakuten_product_id,
-        rakuten_purchase_link: item.rakuten_purchase_link,
-        image_url: item.image_url,
+        rakuten_product_id: toNullIfEmpty(item.rakuten_product_id),
+        rakuten_purchase_link: toNullIfEmpty(item.rakuten_purchase_link),
+        image_url: toNullIfEmpty(item.image_url),
         expire_date: item.expire_date ? item.expire_date.toISOString() : null,
         stock_amount: item.stock_amount,
-        storage_location: item.storage_location,
-        memo: item.memo,
+        storage_location: toNullIfEmpty(item.storage_location),
+        memo: toNullIfEmpty(item.memo),
       })
       .returning({ itemId: stockItems.stock_item_id });
 
@@ -153,13 +157,15 @@ export const updateStockItem = async (
       setValues.item_name = updates.item_name;
     }
     if (updates.rakuten_product_id !== undefined) {
-      setValues.rakuten_product_id = updates.rakuten_product_id;
+      setValues.rakuten_product_id = toNullIfEmpty(updates.rakuten_product_id);
     }
     if (updates.rakuten_purchase_link !== undefined) {
-      setValues.rakuten_purchase_link = updates.rakuten_purchase_link;
+      setValues.rakuten_purchase_link = toNullIfEmpty(
+        updates.rakuten_purchase_link,
+      );
     }
     if (updates.image_url !== undefined) {
-      setValues.image_url = updates.image_url;
+      setValues.image_url = toNullIfEmpty(updates.image_url);
     }
     if (updates.expire_date !== undefined) {
       setValues.expire_date = updates.expire_date
@@ -170,10 +176,10 @@ export const updateStockItem = async (
       setValues.stock_amount = updates.stock_amount;
     }
     if (updates.storage_location !== undefined) {
-      setValues.storage_location = updates.storage_location;
+      setValues.storage_location = toNullIfEmpty(updates.storage_location);
     }
     if (updates.memo !== undefined) {
-      setValues.memo = updates.memo;
+      setValues.memo = toNullIfEmpty(updates.memo);
     }
 
     if (Object.keys(setValues).length === 0) {

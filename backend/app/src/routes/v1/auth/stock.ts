@@ -185,10 +185,13 @@ app.post(
       updates.category_name = body.category_name;
     if (body.item_name !== undefined) updates.item_name = body.item_name;
     if (body.rakuten_product_id !== undefined)
-      updates.rakuten_product_id = body.rakuten_product_id; // string | null
+      updates.rakuten_product_id =
+        body.rakuten_product_id === "" ? null : body.rakuten_product_id; // string | null
     if (body.rakuten_purchase_link !== undefined)
-      updates.rakuten_purchase_link = body.rakuten_purchase_link; // string | null
-    if (body.image_url !== undefined) updates.image_url = body.image_url; // string | null
+      updates.rakuten_purchase_link =
+        body.rakuten_purchase_link === "" ? null : body.rakuten_purchase_link; // string | null
+    if (body.image_url !== undefined)
+      updates.image_url = body.image_url === "" ? null : body.image_url; // string | null
     if (body.expire_date !== undefined)
       updates.expire_date = body.expire_date
         ? new Date(body.expire_date)
@@ -196,8 +199,10 @@ app.post(
     if (body.stock_amount !== undefined)
       updates.stock_amount = body.stock_amount;
     if (body.storage_location !== undefined)
-      updates.storage_location = body.storage_location; // string | null
-    if (body.memo !== undefined) updates.memo = body.memo; // string | null
+      updates.storage_location =
+        body.storage_location === "" ? null : body.storage_location; // string | null
+    if (body.memo !== undefined)
+      updates.memo = body.memo === "" ? null : body.memo; // string | null
 
     const result = await updateStockItem(userId, itemId, updates);
 

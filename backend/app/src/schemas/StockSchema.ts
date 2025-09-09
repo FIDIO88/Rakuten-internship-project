@@ -9,10 +9,12 @@ export const addStockItemSchema = v.object({
   item_name: v.pipe(v.string(), v.minLength(1), v.maxLength(256)),
   rakuten_product_id: v.optional(v.pipe(v.string(), v.maxLength(256))),
   rakuten_purchase_link: v.optional(
-    v.pipe(v.string(), v.maxLength(512), v.url()),
+    v.union([v.literal(""), v.pipe(v.string(), v.maxLength(512), v.url())]),
   ),
   image_url: v.optional(v.pipe(v.string(), v.maxLength(512))),
-  expire_date: v.optional(v.pipe(v.string(), v.isoDate())),
+  expire_date: v.optional(
+    v.union([v.literal(""), v.pipe(v.string(), v.isoDate())]),
+  ),
   stock_amount: v.pipe(v.number(), v.integer(), v.minValue(0)),
   storage_location: v.optional(v.pipe(v.string(), v.maxLength(128))),
   memo: v.optional(v.pipe(v.string(), v.maxLength(512))),
@@ -52,10 +54,14 @@ export const updateStockItemSchema = v.object({
     v.nullable(v.pipe(v.string(), v.maxLength(256))),
   ),
   rakuten_purchase_link: v.optional(
-    v.nullable(v.pipe(v.string(), v.maxLength(512), v.url())),
+    v.nullable(
+      v.union([v.literal(""), v.pipe(v.string(), v.maxLength(512), v.url())]),
+    ),
   ),
   image_url: v.optional(v.nullable(v.pipe(v.string(), v.maxLength(512)))),
-  expire_date: v.optional(v.nullable(v.pipe(v.string(), v.isoDate()))),
+  expire_date: v.optional(
+    v.nullable(v.union([v.literal(""), v.pipe(v.string(), v.isoDate())])),
+  ),
   stock_amount: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0))),
   storage_location: v.optional(
     v.nullable(v.pipe(v.string(), v.maxLength(128))),
