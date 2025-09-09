@@ -54,9 +54,6 @@ export const CategorySection = ({
           </Text>
           <Text>{category}</Text>
         </Heading>
-        <Text fontSize='sm' color='gray.600'>
-          {supplies.length}個のアイテム
-        </Text>
       </Box>
 
       {/* 物资列表 */}
