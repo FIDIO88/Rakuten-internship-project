@@ -1,0 +1,6 @@
+/* Storybook 専用スタイル: Next.js 本番バンドルには含めない */
+/* Docs 背景とテーマカラー同期 */
+.sbdocs > .docs-story {
+  background: var(--background);
+  color: var(--text-color);
+}

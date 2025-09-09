@@ -1,0 +1,48 @@
+{
+  "name": "team5",
+  "private": true,
+  "version": "0.0.0",
+  "packageManager": "bun@1.2.21",
+  "engines": {
+    "bun": ">=1.2.21"
+  },
+  "workspaces": [
+    "backend/app",
+    "frontend",
+    "params"
+  ],
+  "scripts": {
+    "prepare": "husky",
+    "dev:all": "turbo run dev --parallel",
+    "dev:frontend": "turbo run dev --filter=@team5/frontend",
+    "dev:backend": "turbo run dev --filter=@team5/backend",
+    "start": "turbo run start --parallel",
+    "start:frontend": "turbo run start --filter=@team5/frontend",
+    "start:backend": "turbo run start --filter=@team5/backend",
+    "build": "turbo run build",
+    "build:frontend": "turbo run build --filter=@team5/frontend",
+    "lint": "turbo run lint --parallel",
+    "test": "turbo run test",
+    "format:frontend": "turbo run format --filter=@team5/frontend",
+    "format:backend": "turbo run format --filter=@team5/backend",
+    "format:docs": "bunx prettier --write docs",
+    "format:all": "turbo run format --parallel && bun run format:docs",
+    "story": "turbo run story --parallel",
+    "outdated:frontend": "bun outdated --filter @team5/frontend",
+    "outdated:backend": "bun outdated --filter @team5/backend",
+    "update:frontend": "bun --filter @team5/frontend run update",
+    "update:backend": "bun --filter @team5/backend run update",
+    "migrate": "turbo run migrate --filter=@team5/backend",
+    "generate": "turbo run generate --filter=@team5/backend",
+    "studio": "bun --filter @team5/backend run studio",
+    "infra": "docker compose -f backend/docker/docker-compose.yml up -d --build",
+    "clean:migrations": "bun run scripts/clean-drizzle-migrations.ts",
+    "infra:delete": "docker compose -f backend/docker/docker-compose.yml down --volumes --remove-orphans && bun run clean:migrations"
+  },
+  "devDependencies": {
+    "husky": "^9.1.6",
+    "lint-staged": "^16.1.6",
+    "prettier": "^3.6.2",
+    "turbo": "^2.0.12"
+  }
+}

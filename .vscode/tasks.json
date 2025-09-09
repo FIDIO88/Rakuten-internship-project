@@ -1,0 +1,32 @@
+{
+  "version": "2.0.0",
+  "$schema": "https://json.schemastore.org/task.json",
+  "tasks": [
+    {
+      "label": "dev:all",
+      "type": "shell",
+      "command": "bun run dev:all",
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "new"
+      }
+    },
+    {
+      "label": "story",
+      "type": "shell",
+      "command": "bun run story",
+      "problemMatcher": [],
+      "presentation": {
+        "panel": "new"
+      }
+    },
+    {
+      "label": "AllDev",
+      "type": "shell",
+      "dependsOn": ["dev:all", "story"],
+      "runOptions": {
+        "runOn": "folderOpen"
+      }
+    }
+  ]
+}
