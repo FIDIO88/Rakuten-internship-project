@@ -12,7 +12,7 @@ import {
   VStack,
 } from "@chakra-ui/react";
 
-export default function AuthCard() {
+export function AuthCard() {
   const [userName, setUserName] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [nickname, setNickname] = useState<string>("");
