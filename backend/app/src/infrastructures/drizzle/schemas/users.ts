@@ -6,6 +6,7 @@ import {
   timestamp,
   date,
   integer,
+  unique,
 } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
@@ -26,6 +27,35 @@ export const users = pgTable("users", {
 export const userRelation = relations(users, ({ one, many }) => ({
   refreshTokens: many(refreshTokens),
   stock: one(stock, { fields: [users.user_id], references: [stock.user_id] }),
+  families: one(families, {
+    fields: [users.user_id],
+    references: [families.user_id],
+  }),
+}));
+
+export const families = pgTable(
+  "families",
+  {
+    family_id: uuid()
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    child_num: integer().notNull().default(0),
+    adult_num: integer().notNull().default(0),
+    cat_num: integer().notNull().default(0),
+    dog_num: integer().notNull().default(0),
+    user_id: uuid()
+      .references(() => users.user_id, { onDelete: "cascade" })
+      .notNull(),
+  },
+  // ユーザー1人に対して家族構成は1つ
+  (t) => [unique("families_user_id_key").on(t.user_id)],
+);
+
+export const familiesRelation = relations(families, ({ one }) => ({
+  user: one(users, {
+    fields: [families.user_id],
+    references: [users.user_id],
+  }),
 }));
 
 export const refreshTokens = pgTable("refresh_tokens", {
@@ -43,14 +73,19 @@ export const refreshTokensRelation = relations(refreshTokens, ({ one }) => ({
   }),
 }));
 
-export const stock = pgTable("stock", {
-  stock_id: uuid()
-    .primaryKey()
-    .default(sql`gen_random_uuid()`),
-  user_id: uuid()
-    .references(() => users.user_id, { onDelete: "cascade" })
-    .notNull(),
-});
+export const stock = pgTable(
+  "stock",
+  {
+    stock_id: uuid()
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    user_id: uuid()
+      .references(() => users.user_id, { onDelete: "cascade" })
+      .notNull(),
+  },
+  // ユーザー1人に対して在庫は1つ
+  (t) => [unique("stock_user_id_key").on(t.user_id)],
+);
 
 export const stockRelation = relations(stock, ({ one, many }) => ({
   user: one(users, { fields: [stock.user_id], references: [users.user_id] }),

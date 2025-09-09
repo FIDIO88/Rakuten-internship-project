@@ -12,6 +12,7 @@ import { db } from "@drizzle/index";
 import { users } from "@drizzle/schemas/users";
 import { eq } from "drizzle-orm";
 import { app as StockRouter } from "./stock";
+import { app as FamiliesRouter } from "./families";
 
 export type Variables = {
   userId: string;
@@ -43,6 +44,7 @@ app.use("*", async (c, next) => {
   }
 });
 app.route("stock/", StockRouter);
+app.route("families/", FamiliesRouter);
 // サンプル: 認証済みで userId が取得できる
 app.get(
   "me",

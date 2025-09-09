@@ -1,6 +1,6 @@
 import { hashPassword, verifyPassword } from "~/utils/auth/user-auth";
 import { db } from "@drizzle/index";
-import { users, stock } from "@drizzle/schemas/users";
+import { users, stock, families } from "@drizzle/schemas/users";
 import { eq } from "drizzle-orm";
 
 type CreateUserResult =
@@ -52,6 +52,7 @@ export const createUser = async (
         .returning({ userId: users.user_id });
 
       await tx.insert(stock).values({ user_id: insertedUsers[0].userId });
+      await tx.insert(families).values({ user_id: insertedUsers[0].userId });
 
       return insertedUsers;
     });
