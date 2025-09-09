@@ -20,7 +20,6 @@ export const userCreateResponseSchema = v.object({
   success: v.boolean(),
 });
 
-// ログイン用スキーマ
 export const userLoginSchema = v.object({
   user_name: v.pipe(
     v.string(),

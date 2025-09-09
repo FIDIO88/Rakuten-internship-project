@@ -55,36 +55,42 @@ export const createUser = async (
   }
 };
 
-type VerifyUserCredentialsResult =
-  | { success: true; userId: string }
-  | { success: false; error: string };
-
-export const verifyUserCredentials = async (
+type verifyLoginResult =
+  | {
+      success: true;
+      userId: string;
+    }
+  | {
+      success: false;
+      error: string;
+    };
+export const verifyLogin = async (
   username: string,
   password: string,
-): Promise<VerifyUserCredentialsResult> => {
-  try {
-    const foundUsers = await db
-      .select({
-        userId: users.user_id,
-        password: users.password,
-      })
-      .from(users)
-      .where(eq(users.username, username))
-      .limit(1);
+): Promise<verifyLoginResult> => {
+  // ユーザー名からユーザーを取得
+  const user = await db
+    .select()
+    .from(users)
+    .where(eq(users.username, username))
+    .limit(1);
 
-    if (foundUsers.length === 0) {
-      return { success: false, error: "ユーザーが見つかりません" };
-    }
-
-    const found = foundUsers[0];
-    const valid = await verifyPassword(password, found.password);
-    if (!valid) {
-      return { success: false, error: "パスワードが正しくありません" };
-    }
-    return { success: true, userId: found.userId };
-  } catch (error) {
-    console.error("ログイン処理に失敗", error);
-    return { success: false, error: "ログインに失敗しました" };
+  if (user.length === 0) {
+    return {
+      success: false,
+      error: "ユーザー名またはパスワードが間違っています",
+    };
   }
+  const foundUser = user[0];
+
+  // パスワードの検証
+  const isPasswordValid = await verifyPassword(password, foundUser.password);
+  if (!isPasswordValid) {
+    return {
+      success: false,
+      error: "ユーザー名またはパスワードが間違っています",
+    };
+  }
+
+  return { success: true, userId: foundUser.user_id };
 };
