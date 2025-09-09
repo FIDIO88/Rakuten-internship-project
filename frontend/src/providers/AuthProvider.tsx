@@ -53,9 +53,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const res = await fetch("/api/v1/auth/nickname", { cache: "no-store" });
       if (res.status === 200) {
-        const data: { success: true; nickname: string } = await res.json();
+        const data: { success: true; data: { nickname: string } } =
+          await res.json();
         setIsAuthenticated(true);
-        setNickname(data.nickname);
+        setNickname(data.data.nickname);
         return true;
       }
       setIsAuthenticated(false);
