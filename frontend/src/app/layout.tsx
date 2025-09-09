@@ -6,10 +6,14 @@ import { CheckClientThemeScript } from "@components/layout/CheckClientThemeScrip
 import { clsx } from "clsx";
 import "../styles/globals.css";
 
+import React from "react";
+
 export const metadata: Metadata = {
   title: "デジタル備蓄庫",
   description: "デジタル備蓄庫は、災害時に必要な物資を管理するアプリです。",
 };
+
+import { Header } from "@components/layout/header";
 
 export default async function RootLayout({
   children,
@@ -37,6 +41,7 @@ export default async function RootLayout({
           serverTheme={serverTheme}
           shouldSetCookie={shouldSetThemeCookie}
         >
+          <Header />
           {children}
         </ThemeProvider>
       </body>
