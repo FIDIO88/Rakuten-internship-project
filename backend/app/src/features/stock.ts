@@ -1,4 +1,3 @@
-import { join } from "path";
 import type { Category } from "@team5/params";
 import { db } from "@drizzle/index";
 import { asc, eq, and, gte, gt } from "drizzle-orm";
@@ -95,5 +94,100 @@ export const addStockItem = async (
   } catch (error) {
     console.error("在庫アイテムの追加に失敗", error);
     return { success: false, error: "在庫アイテムの追加に失敗しました" };
+  }
+};
+
+// 更新用の入力型（nullable を許容してフィールドのクリアも可能に）
+export type StockUpdate = {
+  category_name?: Category;
+  item_name?: string;
+  rakuten_product_id?: string | null;
+  rakuten_purchase_link?: string | null;
+  image_url?: string | null;
+  expire_date?: Date | null;
+  stock_amount?: number; // 0 以上
+  storage_location?: string | null;
+  memo?: string | null;
+};
+
+/**
+ * 在庫アイテム更新
+ * - 指定ユーザーが所有するアイテムかを検証
+ * - 指定されたフィールドのみ部分更新
+ */
+export const updateStockItem = async (
+  userId: string,
+  itemId: string,
+  updates: StockUpdate,
+): Promise<{ success: true } | { success: false; error: string }> => {
+  try {
+    // 所有確認（ユーザーに紐づく在庫のアイテムか）
+    const owner = await db
+      .select({ itemId: stockItems.stock_item_id })
+      .from(stockItems)
+      .innerJoin(stock, eq(stockItems.stock_id, stock.stock_id))
+      .where(
+        and(eq(stock.user_id, userId), eq(stockItems.stock_item_id, itemId)),
+      )
+      .limit(1);
+
+    if (owner.length === 0) {
+      return { success: false, error: "対象の在庫アイテムが見つかりません" };
+    }
+
+    // 更新内容の検証
+    if (
+      updates.stock_amount !== undefined &&
+      (typeof updates.stock_amount !== "number" || updates.stock_amount < 0)
+    ) {
+      return { success: false, error: "在庫数は0以上の数値で指定してください" };
+    }
+
+    // 送られてきた値のみを更新対象に組み立て
+    const setValues: Partial<typeof stockItems.$inferInsert> = {};
+
+    if (updates.category_name !== undefined) {
+      setValues.category_name = updates.category_name;
+    }
+    if (updates.item_name !== undefined) {
+      setValues.item_name = updates.item_name;
+    }
+    if (updates.rakuten_product_id !== undefined) {
+      setValues.rakuten_product_id = updates.rakuten_product_id;
+    }
+    if (updates.rakuten_purchase_link !== undefined) {
+      setValues.rakuten_purchase_link = updates.rakuten_purchase_link;
+    }
+    if (updates.image_url !== undefined) {
+      setValues.image_url = updates.image_url;
+    }
+    if (updates.expire_date !== undefined) {
+      setValues.expire_date = updates.expire_date
+        ? updates.expire_date.toISOString()
+        : null; // null 指定でクリア
+    }
+    if (updates.stock_amount !== undefined) {
+      setValues.stock_amount = updates.stock_amount;
+    }
+    if (updates.storage_location !== undefined) {
+      setValues.storage_location = updates.storage_location;
+    }
+    if (updates.memo !== undefined) {
+      setValues.memo = updates.memo;
+    }
+
+    if (Object.keys(setValues).length === 0) {
+      return { success: false, error: "更新対象のフィールドがありません" };
+    }
+
+    await db
+      .update(stockItems)
+      .set(setValues)
+      .where(eq(stockItems.stock_item_id, itemId));
+
+    return { success: true };
+  } catch (error) {
+    console.error("在庫アイテムの更新に失敗", error);
+    return { success: false, error: "在庫アイテムの更新に失敗しました" };
   }
 };

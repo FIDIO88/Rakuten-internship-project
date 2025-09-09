@@ -6,8 +6,15 @@ import {
   getStockItemsResponseSchema,
   addStockItemResponseSchema,
   addStockItemSchema,
+  updateStockItemSchema,
+  updateStockItemResponseSchema,
 } from "@schemas/StockSchema";
-import { getStockItems, addStockItem, Stock } from "@features/stock";
+import {
+  getStockItems,
+  addStockItem,
+  Stock,
+  updateStockItem,
+} from "@features/stock";
 import { InferOutput } from "valibot";
 
 export type Variables = {
@@ -130,5 +137,79 @@ app.post(
       const response: errorResponse = { success: false, message: result.error };
       return c.json(response, StatusCode.BAD_REQUEST);
     }
+  },
+);
+
+app.post(
+  "update",
+  describeRoute({
+    tags: ["Stock"],
+    summary: "在庫アイテム更新",
+    description: "認証済みユーザーの在庫アイテムを部分更新します。",
+    responses: {
+      200: {
+        description: "更新成功",
+        content: {
+          "application/json": {
+            schema: resolver(updateStockItemResponseSchema),
+          },
+        },
+      },
+      400: {
+        description: "リクエストエラー",
+        content: { "application/json": { schema: resolver(ErrorSchema) } },
+      },
+      401: {
+        description: "認証エラー",
+        content: { "application/json": { schema: resolver(ErrorSchema) } },
+      },
+      500: {
+        description: "サーバーエラー",
+        content: { "application/json": { schema: resolver(ErrorSchema) } },
+      },
+    },
+  }),
+  validator("json", updateStockItemSchema),
+  async (c) => {
+    const userId = c.get("userId");
+    const body = c.req.valid("json");
+
+    const itemId: string = body.item_id;
+
+    // 部分更新ペイロードを構築（undefined のキーは除外）
+    const updates: any = {};
+    if (body.category_name !== undefined)
+      updates.category_name = body.category_name;
+    if (body.item_name !== undefined) updates.item_name = body.item_name;
+    if (body.rakuten_product_id !== undefined)
+      updates.rakuten_product_id = body.rakuten_product_id; // string | null
+    if (body.rakuten_purchase_link !== undefined)
+      updates.rakuten_purchase_link = body.rakuten_purchase_link; // string | null
+    if (body.image_url !== undefined) updates.image_url = body.image_url; // string | null
+    if (body.expire_date !== undefined)
+      updates.expire_date = body.expire_date
+        ? new Date(body.expire_date)
+        : null;
+    if (body.stock_amount !== undefined)
+      updates.stock_amount = body.stock_amount;
+    if (body.storage_location !== undefined)
+      updates.storage_location = body.storage_location; // string | null
+    if (body.memo !== undefined) updates.memo = body.memo; // string | null
+
+    const result = await updateStockItem(userId, itemId, updates);
+
+    type UpdateResponse = InferOutput<typeof updateStockItemResponseSchema>;
+    type errorResponse = InferOutput<typeof ErrorSchema>;
+
+    if (result.success) {
+      const response: UpdateResponse = {
+        success: true,
+        data: { item_id: itemId },
+      };
+      return c.json(response, StatusCode.OK);
+    }
+
+    const response: errorResponse = { success: false, message: result.error };
+    return c.json(response, StatusCode.BAD_REQUEST);
   },
 );

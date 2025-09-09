@@ -42,3 +42,28 @@ export const getStockItemsResponseSchema = v.object({
     }),
   ),
 });
+
+// 在庫アイテム更新: リクエスト/レスポンススキーマ
+export const updateStockItemSchema = v.object({
+  item_id: v.pipe(v.string(), v.minLength(1)),
+  category_name: v.optional(categorySchema),
+  item_name: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(256))),
+  rakuten_product_id: v.optional(
+    v.nullable(v.pipe(v.string(), v.maxLength(256))),
+  ),
+  rakuten_purchase_link: v.optional(
+    v.nullable(v.pipe(v.string(), v.maxLength(512), v.url())),
+  ),
+  image_url: v.optional(v.nullable(v.pipe(v.string(), v.maxLength(512)))),
+  expire_date: v.optional(v.nullable(v.pipe(v.string(), v.isoDate()))),
+  stock_amount: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0))),
+  storage_location: v.optional(
+    v.nullable(v.pipe(v.string(), v.maxLength(128))),
+  ),
+  memo: v.optional(v.nullable(v.pipe(v.string(), v.maxLength(512)))),
+});
+
+export const updateStockItemResponseSchema = v.object({
+  success: v.boolean(),
+  data: v.object({ item_id: v.string() }),
+});
