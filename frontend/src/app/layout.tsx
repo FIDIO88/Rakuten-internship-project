@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: "デジタル備蓄庫は、災害時に必要な物資を管理するアプリです。",
 };
 
-import { Header } from "@components/layout/header";
+import { Header } from "@/components/layout/Header";
 
 export default async function RootLayout({
   children,
