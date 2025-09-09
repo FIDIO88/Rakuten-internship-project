@@ -14,13 +14,15 @@ export const Header: React.FC = () => {
     <header className='app-header'>
       <div className='header-inner'>
         <div className='brand'>
-          <Image
-            src='/logo/logo.png'
-            alt='ロゴ'
-            className='logo'
-            width={60}
-            height={60}
-          />
+          <Link href='/' aria-label='ホームに移動' className='logo-link'>
+            <Image
+              src='/logo/logo.png'
+              alt='ロゴ'
+              className='logo'
+              width={60}
+              height={60}
+            />
+          </Link>
           <div>
             <h1 className='title'>デジタル備蓄棚</h1>
             <div className='subtitle'>Digital Stockpile Shelf</div>
