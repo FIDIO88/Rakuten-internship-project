@@ -53,3 +53,47 @@ export const getStockItems = async (
     memo: row.memo ?? undefined,
   }));
 };
+
+export const addStockItem = async (
+  userId: string,
+  item: Stock,
+): Promise<
+  { success: true; itemId: string } | { success: false; error: string }
+> => {
+  try {
+    // ユーザーのstock_idを取得
+    const userStock = await db
+      .select({ stock_id: stock.stock_id })
+      .from(stock)
+      .where(eq(stock.user_id, userId))
+      .limit(1);
+
+    if (userStock.length === 0) {
+      return { success: false, error: "ユーザーの在庫情報が見つかりません" };
+    }
+
+    const stockId = userStock[0].stock_id;
+
+    // 在庫アイテムを追加
+    const insertedItems = await db
+      .insert(stockItems)
+      .values({
+        stock_id: stockId,
+        category_name: item.category_name,
+        item_name: item.item_name,
+        rakuten_product_id: item.rakuten_product_id,
+        rakuten_purchase_link: item.rakuten_purchase_link,
+        image_url: item.image_url,
+        expire_date: item.expire_date ? item.expire_date.toISOString() : null,
+        stock_amount: item.stock_amount,
+        storage_location: item.storage_location,
+        memo: item.memo,
+      })
+      .returning({ itemId: stockItems.stock_item_id });
+
+    return { success: true, itemId: insertedItems[0].itemId };
+  } catch (error) {
+    console.error("在庫アイテムの追加に失敗", error);
+    return { success: false, error: "在庫アイテムの追加に失敗しました" };
+  }
+};
