@@ -19,5 +19,4 @@ export { CategorySection } from "../ui/CategorySection";
 
 // Feature 组件
 export { SupplyResultList } from "../feature/SupplyResultList";
-export { CalculationSummary } from "../feature/CalculationSummary";
 export { CalculationMethod } from "../feature/CalculationMethod";

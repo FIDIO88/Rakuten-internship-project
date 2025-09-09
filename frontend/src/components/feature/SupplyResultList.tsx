@@ -94,7 +94,15 @@ export const SupplyResultList = ({
   const totalItems = supplies.length;
 
   const content = (
-    <Box w='full'>
+    <Box
+      w='full'
+      bg='white'
+      shadow='md'
+      border='1px solid'
+      borderColor='gray.200'
+      rounded='md'
+      p={6}
+    >
       {/* 概要信息 */}
       {totalMembers > 0 && (
         <Box

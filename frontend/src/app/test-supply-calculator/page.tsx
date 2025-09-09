@@ -2,7 +2,6 @@
 
 import React from "react";
 import { SupplyResultList } from "@/components/feature/SupplyResultList";
-import { CalculationSummary } from "@/components/feature/CalculationSummary";
 import { CalculationMethod } from "@/components/feature/CalculationMethod";
 import type { CalculatedSupply, FamilyComposition } from "@/types/supply";
 
@@ -64,13 +63,6 @@ export default function SupplyCalculatorTestPage() {
       <h1 style={{ marginBottom: "20px" }}>物資計算結果テストページ</h1>
 
       <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
-        {/* 统计摘要 */}
-        <CalculationSummary
-          supplies={sampleSupplies}
-          familyComposition={sampleFamilyComposition}
-          totalMembers={totalMembers}
-        />
-
         {/* 主要结果列表 */}
         <SupplyResultList
           supplies={sampleSupplies}
