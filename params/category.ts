@@ -22,6 +22,9 @@ export const CategoryLabels: Record<Category, string> = {
   GasCylinder: "ガスボンベ",
 };
 
+/** ランタイムで利用できるカテゴリ配列 */
+export const Categories = Object.keys(CategoryLabels) as Category[];
+
 /** jpCategory を含む備蓄データ型 */
 export type StockDataRecordType = {
   category: Category;
