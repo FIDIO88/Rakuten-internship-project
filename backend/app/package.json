@@ -28,7 +28,8 @@
     "pg": "^8.16.3",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
-    "valibot": "^1.1.0"
+    "valibot": "^1.1.0",
+    "@valibot/i18n": "^1.0.0"
   },
   "devDependencies": {
     "@types/bun": "^1.2.20",

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 
 import { ThemeProvider, Theme } from "@providers/ThemeProvider";
+import { AuthProvider } from "@/providers/AuthProvider";
+import { AuthModal } from "@/components/auth/AuthModal";
 import { CheckClientThemeScript } from "@components/layout/CheckClientThemeScript";
 import { clsx } from "clsx";
 import "../styles/globals.css";
@@ -41,8 +43,11 @@ export default async function RootLayout({
           serverTheme={serverTheme}
           shouldSetCookie={shouldSetThemeCookie}
         >
-          <Header />
-          {children}
+          <AuthProvider>
+            <AuthModal />
+            <Header />
+            {children}            
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>
