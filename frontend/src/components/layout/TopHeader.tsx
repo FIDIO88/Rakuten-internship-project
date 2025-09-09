@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 
-export const Header: React.FC = () => {
+export const TopHeader: React.FC = () => {
   const pathname = usePathname() ?? "/";
 
   const isActive = (href: string) =>

@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   description: "デジタル備蓄庫は、災害時に必要な物資を管理するアプリです。",
 };
 
-import { Header } from "@/components/layout/Header";
+import { TopHeader } from "@/components/layout/TopHeader";
 
 export default async function RootLayout({
   children,
@@ -45,8 +45,8 @@ export default async function RootLayout({
         >
           <AuthProvider>
             <AuthModal />
-            <Header />
-            {children}            
+            <TopHeader />
+            {children}
           </AuthProvider>
         </ThemeProvider>
       </body>
