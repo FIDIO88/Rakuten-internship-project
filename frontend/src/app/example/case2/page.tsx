@@ -86,7 +86,9 @@ const one = get(category);
                 <Table.ColumnHeader>英語カテゴリ</Table.ColumnHeader>
                 <Table.ColumnHeader>日本語</Table.ColumnHeader>
                 <Table.ColumnHeader textAlign='end'>成人</Table.ColumnHeader>
-                <Table.ColumnHeader textAlign='end'>子供</Table.ColumnHeader>
+                <Table.ColumnHeader textAlign='end'>幼児</Table.ColumnHeader>
+                <Table.ColumnHeader textAlign='end'>未成年</Table.ColumnHeader>
+                <Table.ColumnHeader textAlign='end'>高齢者</Table.ColumnHeader>
                 <Table.ColumnHeader textAlign='end'>犬</Table.ColumnHeader>
                 <Table.ColumnHeader textAlign='end'>猫</Table.ColumnHeader>
                 <Table.ColumnHeader>単位</Table.ColumnHeader>
@@ -98,7 +100,9 @@ const one = get(category);
                 <Table.Cell>{row.category}</Table.Cell>
                 <Table.Cell>{row.jpCategory}</Table.Cell>
                 <Table.Cell textAlign='end'>{row.perAdult}</Table.Cell>
-                <Table.Cell textAlign='end'>{row.perChild}</Table.Cell>
+                <Table.Cell textAlign='end'>{row.perToddler}</Table.Cell>
+                <Table.Cell textAlign='end'>{row.perMinor}</Table.Cell>
+                <Table.Cell textAlign='end'>{row.perSenior}</Table.Cell>
                 <Table.Cell textAlign='end'>{row.perDog}</Table.Cell>
                 <Table.Cell textAlign='end'>{row.perCat}</Table.Cell>
                 <Table.Cell>{row.unit}</Table.Cell>
