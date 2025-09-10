@@ -77,6 +77,15 @@ export function FamilyCompositionCard({
   // 実時計算：数字変更時に自動的に備蓄量を計算
   useEffect(() => {
     if (onCalculationCompleteRef.current) {
+      // 総人数をチェック
+      const totalMembers = adults + children + infants + seniors + dogs + cats;
+
+      if (totalMembers === 0) {
+        // 人数が0の場合は空の結果を返す
+        onCalculationCompleteRef.current([]);
+        return;
+      }
+
       const familyCounts: FamilyCounts = {
         adults,
         minors: children, // children → minors への変換

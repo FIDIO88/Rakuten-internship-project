@@ -68,12 +68,6 @@ export default function Home() {
     }));
   };
 
-  // モックデータ - 実際の計算結果に置き換える予定
-  const calculatedSupplies =
-    calculationResults.length > 0
-      ? convertToCalculatedSupplies(calculationResults)
-      : [];
-
   const totalMembers =
     currentFamilyComposition.adults +
     currentFamilyComposition.children +
@@ -81,6 +75,12 @@ export default function Home() {
     currentFamilyComposition.seniors +
     currentFamilyComposition.dogs +
     currentFamilyComposition.cats;
+
+  // 家族人数が0の時は空の配列を返し、それ以外は計算結果を表示
+  const calculatedSupplies =
+    totalMembers > 0 && calculationResults.length > 0
+      ? convertToCalculatedSupplies(calculationResults)
+      : [];
 
   return (
     <Container maxW='7xl' py={8}>
