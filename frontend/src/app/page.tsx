@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useCallback } from "react";
 import {
   Box,
   Container,
@@ -13,25 +14,73 @@ import { FamilyCompositionCard } from "@/components/ui/FamilyCompositionCard";
 import { SupplyResultList } from "@/components/feature/SupplyResultList";
 import { CalculationMethod } from "@/components/feature/CalculationMethod";
 import type { CalculatedSupply, FamilyComposition } from "@/types/supply";
+import type { CategoryRequirement } from "@/utils/calc-required-stock";
 
 export default function Home() {
-  // モックデータ - 実際の計算結果に置き換える予定
-  const mockSupplies: CalculatedSupply[] = [];
+  const [calculationResults, setCalculationResults] = useState<
+    CategoryRequirement[]
+  >([]);
+  const [currentFamilyComposition, setCurrentFamilyComposition] =
+    useState<FamilyComposition>({
+      adults: 2,
+      children: 1,
+      infants: 0,
+      seniors: 0,
+      dogs: 0,
+      cats: 0,
+    });
 
-  const mockFamilyComposition: FamilyComposition = {
-    adults: 2,
-    children: 1,
-    infants: 0,
-    seniors: 0,
-    dogs: 0,
-    cats: 0,
+  // 計算結果を処理する関数
+  const handleCalculationComplete = useCallback(
+    (requirements: CategoryRequirement[]) => {
+      setCalculationResults(requirements);
+      console.log("計算結果を受信:", requirements);
+    },
+    []
+  );
+
+  // 家族構成の変更を処理する関数
+  const handleFamilyCompositionChange = useCallback(
+    (composition: FamilyComposition) => {
+      setCurrentFamilyComposition(composition);
+      console.log("家族構成が更新されました:", composition);
+    },
+    []
+  );
+
+  // CategoryRequirement を CalculatedSupply に変換
+  const convertToCalculatedSupplies = (
+    requirements: CategoryRequirement[]
+  ): CalculatedSupply[] => {
+    return requirements.map((req) => ({
+      category: req.jpCategory, // 日本語カテゴリ名を使用
+      item: req.jpCategory, // アイテム名として使用（"全体"を除去）
+      baseAmount: 1, // 基準量
+      unit: req.unit,
+      adultMultiplier: 1,
+      childMultiplier: 1,
+      infantMultiplier: 1,
+      seniorMultiplier: 1,
+      dogMultiplier: 1,
+      catMultiplier: 1,
+      description: `${req.jpCategory}の推奨備蓄量`,
+      calculatedAmount: req.need, // 計算された必要量
+    }));
   };
 
+  // モックデータ - 実際の計算結果に置き換える予定
+  const calculatedSupplies =
+    calculationResults.length > 0
+      ? convertToCalculatedSupplies(calculationResults)
+      : [];
+
   const totalMembers =
-    mockFamilyComposition.adults +
-    mockFamilyComposition.children +
-    mockFamilyComposition.infants +
-    mockFamilyComposition.seniors;
+    currentFamilyComposition.adults +
+    currentFamilyComposition.children +
+    currentFamilyComposition.infants +
+    currentFamilyComposition.seniors +
+    currentFamilyComposition.dogs +
+    currentFamilyComposition.cats;
 
   return (
     <Container maxW='7xl' py={8}>
@@ -54,7 +103,10 @@ export default function Home() {
         >
           {/* 左側: 家族構成入力 */}
           <GridItem>
-            <FamilyCompositionCard />
+            <FamilyCompositionCard
+              onCalculationComplete={handleCalculationComplete}
+              onFamilyCompositionChange={handleFamilyCompositionChange}
+            />
           </GridItem>
 
           {/* 右側: 結果表示と計算方法 */}
@@ -62,12 +114,9 @@ export default function Home() {
             <VStack align='stretch' gap={8}>
               {/* 備蓄結果リスト */}
               <Box>
-                <Heading size='md' mb={4} color='gray.700'>
-                  必要備蓄物資
-                </Heading>
                 <SupplyResultList
-                  supplies={mockSupplies}
-                  familyComposition={mockFamilyComposition}
+                  supplies={calculatedSupplies}
+                  familyComposition={currentFamilyComposition}
                   totalMembers={totalMembers}
                   showAnimation={true}
                 />
