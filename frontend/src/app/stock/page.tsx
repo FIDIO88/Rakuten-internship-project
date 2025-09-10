@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { Button, Box, Heading, Flex, Text } from "@chakra-ui/react";
+import { Button, Box, Heading, Flex, Text, SimpleGrid } from "@chakra-ui/react";
 import { EditItemCard } from "../../components/ui/EditItemCard";
+import StockSummaryCards from "../../components/ui/StockSummaryCards";
 import { type Category } from "../../../../params/category";
 
 const Demo = () => {
@@ -11,7 +12,7 @@ const Demo = () => {
 
   return (
     <Box p={4} position='relative'>
-      {/* ヘッダー：タイトル左、ボタン右（HStack を使わない） */}
+      {/* ヘッダー：タイトル左、ボタン右 */}
       <Flex align='center' justify='space-between' mb={4}>
         <Box>
           <Heading as='h1' size='3xl' fontWeight='700'>
@@ -25,7 +26,7 @@ const Demo = () => {
         <Box>
           <Button
             variant='subtle'
-            mr={3} /* ボタン間のスペースを mr で確保 */
+            mr={3}
             onClick={() => {
               setFixedCategory("Water");
               setOpen(true);
@@ -45,6 +46,13 @@ const Demo = () => {
           </Button>
         </Box>
       </Flex>
+
+      {/* サマリーカード（仮の数値） */}
+      <Box mb={6}>
+        <SimpleGrid columns={{ base: 1, md: 4 }} gap={4}>
+          <StockSummaryCards />
+        </SimpleGrid>
+      </Box>
 
       {open && (
         <Box
