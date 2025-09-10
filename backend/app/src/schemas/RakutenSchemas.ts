@@ -7,13 +7,13 @@ export const searchRakutenItemsSchema = v.object({
 
 export const rakutenItemSchema = v.object({
   name: v.string(),
-  id: v.string(),
+  rakuten_product_id: v.string(),
   price: v.number(),
   image_url: v.nullable(v.string()),
   shop_name: v.string(),
   review_average: v.number(),
   review_count: v.number(),
-  url: v.string(),
+  rakuten_purchase_link: v.string(),
   tags: v.array(v.string()),
 });
 

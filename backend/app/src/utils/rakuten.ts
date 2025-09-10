@@ -10,6 +10,17 @@ export type RakutenItemResult = {
   tags: string[];
 };
 
+export class RakutenApiError extends Error {
+  status: number;
+  retryAfterSeconds?: number;
+  constructor(status: number, statusText: string, retryAfterSeconds?: number) {
+    super(`Rakuten API error: ${status} ${statusText}`);
+    this.name = "RakutenApiError";
+    this.status = status;
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
 type V2Item = {
   itemName: string;
   itemCode: string;
@@ -119,8 +130,11 @@ export async function searchRakutenItemsV2(
     const res = await fetch(url.toString(), {
       headers: { Accept: "application/json" },
     });
-    if (!res.ok)
-      throw new Error(`Rakuten API error: ${res.status} ${res.statusText}`);
+    if (!res.ok) {
+      const ra = res.headers.get("Retry-After");
+      const retryAfterSeconds = ra ? Number(ra) : undefined;
+      throw new RakutenApiError(res.status, res.statusText, retryAfterSeconds);
+    }
 
     const data: V2Response = await res.json();
     const items = data.Items ?? [];

@@ -2,8 +2,17 @@ import { db } from "@drizzle/index";
 import { users, families, stock, stockItems } from "@drizzle/schemas/users";
 import type { InferInsertModel } from "drizzle-orm";
 import { faker } from "@faker-js/faker";
-import { Categories } from "@team5/params";
+import {
+  Categories,
+  get as getCategoryInfo,
+  type Category,
+} from "@team5/params";
 import { hashPassword } from "~/utils/auth/user-auth";
+import {
+  searchRakutenItemsV2,
+  type RakutenItemResult,
+  RakutenApiError,
+} from "~/utils/rakuten";
 
 // Helpers
 const maybeNull = <T>(value: T, nullProbability = 0.3): T | null =>
@@ -54,6 +63,85 @@ async function seed(countUsers = 10) {
   await resetAll();
   console.log("[seed] Cleared existing data");
 
+  // Optionally preload Rakuten items per category for realistic seeds
+  const decideUseRakuten = () => {
+    const flag = (process.env.SEED_USE_RAKUTEN ?? "").toLowerCase();
+    if (flag === "0" || flag === "false") return false; // explicit off
+    if (flag === "1" || flag === "true") return true; // explicit on
+    // default: on if key exists
+    return !!process.env.RAKUTEN_APP_ID;
+  };
+  const useRakuten = decideUseRakuten();
+  const rakutenReady = useRakuten && !!process.env.RAKUTEN_APP_ID;
+  const rakutenCache: Partial<Record<Category, RakutenItemResult[]>> = {};
+  if (rakutenReady) {
+    console.log(
+      `[seed] Fetching Rakuten items for categories... (total: ${Categories.length})`,
+    );
+    // Fetch modest number per category to limit API usage
+    const perCategory = Number(process.env.SEED_RAKUTEN_HITS ?? 20);
+    const baseDelay = Number(process.env.SEED_RAKUTEN_DELAY_MS ?? 1000);
+
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+    const withRetry = async (q: string, limit: number, label: string) => {
+      const maxRetries = Number(process.env.SEED_RAKUTEN_RETRIES ?? 10);
+      let attempt = 0;
+      let lastErr: unknown;
+      while (attempt <= maxRetries) {
+        try {
+          return await searchRakutenItemsV2(q, limit);
+        } catch (e) {
+          lastErr = e;
+          if (e instanceof RakutenApiError && e.status === 429) {
+            const backoffMs = (e.retryAfterSeconds ?? 0) * 1000 || baseDelay;
+            console.warn(
+              `${label}: 429 received. Backing off ${backoffMs}ms (attempt ${
+                attempt + 1
+              }/${maxRetries})`,
+            );
+            await sleep(backoffMs + Math.floor(Math.random() * 200));
+            attempt++;
+            continue;
+          }
+          throw e;
+        }
+      }
+      throw lastErr;
+    };
+    const total = Categories.length;
+    for (let i = 0; i < total; i++) {
+      const cat = Categories[i];
+      try {
+        const info = getCategoryInfo(cat);
+        const combined = (info.searchKeywords ?? []).join(" ");
+        if (!combined) continue;
+        const label = `[seed] [${i + 1}/${total}] ${cat}`;
+        console.log(`${label}: start (q="${combined}")`);
+        const t0 = Date.now();
+        const items = await withRetry(combined, perCategory, label);
+        const dt = Date.now() - t0;
+        rakutenCache[cat] = items;
+        console.log(`${label}: ok (${items.length} items) in ${dt}ms`);
+        // polite delay between categories to avoid bursts
+        if (i < total - 1) {
+          const delay = baseDelay + Math.floor(Math.random() * 250);
+          console.log(`${label}: wait ${delay}ms before next category...`);
+          await sleep(delay);
+        }
+      } catch (e) {
+        console.warn(
+          `[seed] [${i + 1}/${total}] Rakuten fetch failed for ${cat}:`,
+          e,
+        );
+      }
+    }
+  } else if (useRakuten) {
+    console.warn(
+      "[seed] SEED_USE_RAKUTEN requested but RAKUTEN_APP_ID is missing. Falling back to faker.",
+    );
+  }
+
   for (let i = 0; i < countUsers; i++) {
     // Username: test1 .. testN
     const username = `test${i + 1}`;
@@ -87,17 +175,22 @@ async function seed(countUsers = 10) {
     const itemCount = faker.number.int({ min: 18, max: 24 });
     const items: NewStockItem[] = Array.from({ length: itemCount }).map(() => {
       const category = faker.helpers.arrayElement(Categories);
-      const name = faker.commerce.productName();
-      const amount = faker.number.int({ min: 0, max: 50 });
+      const amount = faker.number.int({ min: 1, max: 32 });
 
-      // 30% chance to be null for non-required fields
-      const imgUrl = maybeNull(randomSquareImageUrl());
-      const rakutenId = maybeNull(
-        faker.string.alphanumeric({ length: { min: 6, max: 16 } }),
-      );
-      const rakutenLink = rakutenId
-        ? `https://item.rakuten.co.jp/${faker.internet.domainWord()}/${rakutenId}/`
-        : null;
+      // Prefer Rakuten-backed realistic data when available
+      const candidates = rakutenCache[category];
+      const picked =
+        candidates && candidates.length > 0
+          ? candidates[faker.number.int({ min: 0, max: candidates.length - 1 })]
+          : undefined;
+
+      const name = picked?.name ?? faker.commerce.productName();
+      // If Rakuten provides image, always include it; otherwise maybe-null placeholder
+      const imgUrl = picked?.imageUrl ?? maybeNull(randomSquareImageUrl());
+      // If Rakuten provides ids/links, always include them; otherwise leave null
+      const rakutenId = picked?.id ?? null;
+      const rakutenLink = picked?.url ?? null;
+
       // Expiration date will be assigned after array creation to meet ratios
       const storage = maybeNull(
         faker.helpers.arrayElement([
@@ -109,7 +202,11 @@ async function seed(countUsers = 10) {
           "物置",
         ]),
       );
-      const memo = maybeNull(faker.commerce.productDescription().slice(0, 200));
+      const memo = maybeNull(
+        picked?.tags && picked.tags.length > 0
+          ? `タグ: ${picked.tags.slice(0, 3).join(", ")}`
+          : faker.commerce.productDescription().slice(0, 200),
+      );
 
       return {
         stock_id: insertedStock.stock_id,

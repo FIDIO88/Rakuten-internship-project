@@ -58,13 +58,13 @@ app.post(
       const itemsRaw = await searchRakutenItemsV2(combined, 10);
       const items = itemsRaw.map((it) => ({
         name: it.name,
-        id: it.id,
+        rakuten_product_id: it.id,
         price: it.price,
         image_url: it.imageUrl,
         shop_name: it.shopName,
         review_average: it.reviewAverage,
         review_count: it.reviewCount,
-        url: it.url,
+        rakuten_purchase_link: it.url,
         tags: it.tags,
       }));
 
