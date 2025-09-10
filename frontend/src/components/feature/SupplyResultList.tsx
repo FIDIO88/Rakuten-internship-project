@@ -38,16 +38,60 @@ interface SupplyResultListProps {
  */
 const getCategoryIcon = (category: string): string => {
   switch (category) {
-    case "水・飲料":
+    // 基本生活必需品
+    case "水":
       return "💧";
     case "食料":
       return "🍞";
+
+    // 电子设备
+    case "モバイルバッテリー":
+      return "🔋";
+    case "乾電池":
+      return "🔋";
+    case "防災ラジオ":
+      return "📻";
+    case "懐中電灯":
+      return "🔦";
+    case "体温計":
+      return "🌡️";
+
+    // 燃料和炊具
+    case "ガスボンベ":
+      return "⛽";
+    case "カセットコンロ":
+      return "🔥";
+
+    // 卫生用品
+    case "簡易トイレ":
+      return "🚽";
+    case "トイレットペーパー":
+      return "🧻";
+    case "救急箱":
+      return "🏥";
+
+    // 婴儿用品
+    case "哺乳瓶":
+      return "🍼";
+    case "紙おむつ":
+      return "👶";
+    case "粉ミルク":
+      return "🥛";
+
+    // 宠物用品
+    case "ペットフード":
+      return "🐕";
+
+    // 旧分类兼容（保留）
+    case "水・飲料":
+      return "💧";
     case "医療・衛生":
       return "🏥";
     case "生活用品":
       return "🔦";
     case "衣類・防寒":
       return "🧥";
+
     default:
       return "📦";
   }
@@ -115,12 +159,13 @@ export const SupplyResultList = ({
         >
           <Text fontWeight='semibold' color='blue.800'>
             ℹ️ {totalMembers}名の家族構成に基づいて{totalItems}
-            項目の物資を計算しました
+            項目の物資を計算しました。計算結果は7日間の備蓄量です。
           </Text>
           <Text fontSize='sm' color='blue.600' mt={1}>
             大人{familyComposition.adults}名、子供{familyComposition.children}
-            名、 高齢者{familyComposition.elderly}名、ペット
-            {familyComposition.pets}匹
+            名、幼児{familyComposition.infants}名、高齢者
+            {familyComposition.seniors}名、 犬{familyComposition.dogs}匹、猫
+            {familyComposition.cats}匹
           </Text>
         </Box>
       )}

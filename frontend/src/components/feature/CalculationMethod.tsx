@@ -31,16 +31,28 @@ const multiplierExplanations = [
     examples: ["飲料水: 0.7倍", "非常食: 0.8倍", "マスク: 1.0倍"],
   },
   {
+    type: "幼児",
+    icon: "🍼",
+    description: "3歳未満の特別な配慮が必要",
+    examples: ["飲料水: 0.5倍", "非常食: 0.6倍", "マスク: 0倍"],
+  },
+  {
     type: "高齢者",
     icon: "👴",
     description: "特別なケアが必要な場合があるため一部で高い係数",
     examples: ["飲料水: 1.0倍", "非常食: 0.9倍", "マスク: 1.2倍"],
   },
   {
-    type: "ペット",
+    type: "犬",
     icon: "🐕",
     description: "基本的な水・食料のみ考慮",
     examples: ["飲料水: 0.1倍", "非常食: 0.5倍", "マスク: 0倍"],
+  },
+  {
+    type: "猫",
+    icon: "🐱",
+    description: "基本的な水・食料のみ考慮",
+    examples: ["飲料水: 0.08倍", "非常食: 0.3倍", "マスク: 0倍"],
   },
 ];
 
@@ -81,7 +93,8 @@ export const CalculationMethod = ({
           >
             <Text textAlign='center' color='blue.800' fontWeight='semibold'>
               必要数量 = 基準量 × (大人数 × 大人係数 + 子供数 × 子供係数 +
-              高齢者数 × 高齢者係数 + ペット数 × ペット係数)
+              幼児数 × 幼児係数 + 高齢者数 × 高齢者係数 + 犬数 × 犬係数 + 猫数 ×
+              猫係数)
             </Text>
           </Box>
         </Box>
