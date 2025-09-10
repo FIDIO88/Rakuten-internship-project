@@ -33,6 +33,7 @@ export type StockDataRecordType = {
   perChild: number;
   perDog: number;
   perCat: number;
+  perGroup: number; //1グループあたり
   unit: string;
   searchKeywords: string[];
 };
@@ -40,44 +41,54 @@ export type StockDataRecordType = {
 /** 内部定義: jpCategory を除いた元データ */
 type StockDataRecordBase = Omit<StockDataRecordType, "jpCategory">;
 
-const baseStockDataRecord = [
-  {
+// すべての Category を網羅することを型レベルで保証するため、まず Record で定義
+const baseStockDataRecordMap = {
+  Water: {
     category: "Water",
     perAdult: 3,
     perChild: 1,
     perDog: 1,
     perCat: 1,
+    perGroup: 1,
     unit: "L",
     searchKeywords: ["水", "ミネラルウォーター", "ペットボトル"],
   },
-  {
+  Food: {
     category: "Food",
     perAdult: 3,
     perChild: 1,
     perDog: 1,
     perCat: 1,
+    perGroup: 1,
     unit: "食",
     searchKeywords: ["非常食", "レトルト食品", "缶詰"],
   },
-  {
+  MobileBattery: {
     category: "MobileBattery",
     perAdult: 1,
     perChild: 0,
     perDog: 0,
     perCat: 0,
+    perGroup: 0,
     unit: "台",
     searchKeywords: ["モバイルバッテリー", "携帯充電器"],
   },
-  {
+  GasCylinder: {
     category: "GasCylinder",
     perAdult: 1,
     perChild: 0,
     perDog: 0,
     perCat: 0,
+    perGroup: 0,
     unit: "本",
     searchKeywords: ["ガスボンベ"],
   },
-] as const satisfies readonly StockDataRecordBase[];
+} as const satisfies { [K in Category]: StockDataRecordBase & { category: K } };
+
+// 配列が必要な箇所向けに values を取り出して公開
+const baseStockDataRecord: readonly StockDataRecordBase[] = Object.values(
+  baseStockDataRecordMap
+);
 
 /** 完成形: 日本語カテゴリを自動付与した備蓄データ（参照専用） */
 export const stockDataRecord: readonly StockDataRecordType[] =
