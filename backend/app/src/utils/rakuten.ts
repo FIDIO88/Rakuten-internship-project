@@ -162,3 +162,70 @@ export async function searchRakutenItemsV2(
 
   return results;
 }
+
+/**
+ * Fetch a single item by itemCode (shopCode:itemCode) using the same v2 API.
+ * Returns undefined when the item is not found.
+ */
+export async function getRakutenItemByCodeV2(
+  itemCode: string,
+): Promise<RakutenItemResult | undefined> {
+  const elements = [
+    "itemName",
+    "itemCode",
+    "itemPrice",
+    "mediumImageUrls",
+    "shopName",
+    "reviewAverage",
+    "reviewCount",
+    "itemUrl",
+    "catchcopy",
+  ].join(",");
+
+  const url = new URL(ENDPOINT);
+  url.searchParams.set("applicationId", String(process.env.RAKUTEN_APP_ID));
+  url.searchParams.set("format", "json");
+  url.searchParams.set("formatVersion", "2");
+  url.searchParams.set("elements", elements);
+  url.searchParams.set("itemCode", itemCode);
+  url.searchParams.set("hits", "1");
+
+  const res = await fetch(url.toString(), {
+    headers: { Accept: "application/json" },
+  });
+  if (!res.ok) {
+    const ra = res.headers.get("Retry-After");
+    const retryAfterSeconds = ra ? Number(ra) : undefined;
+    throw new RakutenApiError(res.status, res.statusText, retryAfterSeconds);
+  }
+
+  const data: V2Response = await res.json();
+  const it = (data.Items ?? [])[0];
+  if (!it) return undefined;
+
+  return {
+    name: it.itemName,
+    id: it.itemCode,
+    price: Number(it.itemPrice),
+    imageUrl: getFirstMediumImageUrl(it.mediumImageUrls),
+    shopName: it.shopName,
+    reviewAverage: Number(it.reviewAverage ?? 0),
+    reviewCount: Number(it.reviewCount ?? 0),
+    url: it.itemUrl,
+    tags: extractTagsFromCatchcopy(it.catchcopy),
+  };
+}
+
+/**
+ * Fetch multiple items by itemCode. Missing ones are skipped.
+ */
+export async function getRakutenItemsByCodesV2(
+  itemCodes: string[],
+): Promise<RakutenItemResult[]> {
+  const results: RakutenItemResult[] = [];
+  for (const code of itemCodes) {
+    const item = await getRakutenItemByCodeV2(code);
+    if (item) results.push(item);
+  }
+  return results;
+}
