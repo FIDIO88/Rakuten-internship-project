@@ -47,6 +47,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [nickname, setNickname] = useState<string | undefined>(undefined);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  // 初期化（ログイン状態確認）の完了フラグ
+  const [initialized, setInitialized] = useState(false);
   const pendingQueueRef = useRef<PendingItem[]>([]);
 
   const fetchNickname = useCallback(async () => {
@@ -71,7 +73,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // 初期状態判定: /api/v1/auth/nickname の 401 で未ログインとみなす
   useEffect(() => {
-    void fetchNickname();
+    (async () => {
+      try {
+        await fetchNickname();
+      } finally {
+        setInitialized(true);
+      }
+    })();
   }, [fetchNickname]);
 
   const openAuthModal = useCallback(() => setShowAuthModal(true), []);
@@ -168,7 +176,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (originalInit._reauthed) return res; // 二重リトライ防止
 
-      // 401 を受け取ったら未ログイン状態へ遷移
+      // 初期化中はモーダルを表示しない（初期化完了後の401のみ表示）
+      if (!initialized) {
+        return res;
+      }
+
+      // 401 を受け取ったら未ログイン状態へ遷移（初期化完了後）
       setIsAuthenticated(false);
       setNickname(undefined);
       openAuthModal();
@@ -184,7 +197,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         pendingQueueRef.current.push({ retry, resolve, reject });
       });
     },
-    [openAuthModal]
+    [openAuthModal, initialized]
   );
 
   const value = useMemo<AuthContextType>(
