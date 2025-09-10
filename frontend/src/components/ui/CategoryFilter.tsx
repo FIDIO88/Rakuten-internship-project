@@ -1,48 +1,36 @@
 "use client";
 
 import React from "react";
-import { Box, Button, Heading, Text } from "@chakra-ui/react";
+import { Box, Button, Text, Heading } from "@chakra-ui/react";
 import { Categories, CategoryLabels, type Category } from "@team5/params";
+import { useDisplayCategory } from "@providers/DisplayCategoryProvider";
 
 export type CategoryFilterValue = "all" | Category;
 
 export type CategoryFilterProps = {
-  title?: string;
-  selected: CategoryFilterValue;
-  onChange: (value: CategoryFilterValue) => void;
-  includeAll?: boolean; // default true → add "全て"
   minColumnWidthPx?: number; // default 180
 };
 
-/**
- * CategoryFilter: Two-row, auto-expanding grid of category buttons.
- * - Selected button is solid black; others are outlined gray.
- * - Long labels wrap and never overflow.
- */
 export function CategoryFilter({
-  title = "カテゴリ",
-  selected,
-  onChange,
-  includeAll = true,
   minColumnWidthPx = 180,
 }: CategoryFilterProps) {
+  const [selected, setSelected] = React.useState<CategoryFilterValue>("all");
+  const { setDisplayCategory } = useDisplayCategory();
   const items: Array<{ key: CategoryFilterValue; label: string }> =
     React.useMemo(
       () => [
-        ...(includeAll ? [{ key: "all" as const, label: "全て" }] : []),
+        { key: "all" as const, label: "全て" },
         ...Categories.map((c) => ({
           key: c as CategoryFilterValue,
           label: CategoryLabels[c],
         })),
       ],
-      [includeAll]
+      []
     );
 
   return (
     <Box>
-      <Heading size='md' mb={2}>
-        {title}
-      </Heading>
+      <Heading size='md'>カテゴリー</Heading>
       <Box
         display='grid'
         gridTemplateRows='repeat(2, auto)'
@@ -78,7 +66,15 @@ export function CategoryFilter({
                       color: "gray.900",
                     }
               }
-              onClick={() => onChange(c.key)}
+              onClick={() => {
+                setSelected(c.key);
+                if (c.key === "all") {
+                  // TODO: 'all'のときは全カテゴリ表示にする
+                  setDisplayCategory(["Food", "Water"]);
+                } else {
+                  setDisplayCategory([c.key]);
+                }
+              }}
             >
               <Text whiteSpace='normal' wordBreak='break-word' lineHeight='1.2'>
                 {c.label}
