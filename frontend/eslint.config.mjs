@@ -14,18 +14,6 @@ const compat = new FlatCompat({
 
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
-  {
-    // Monorepo/app-router: prevent next plugin from looking for pages/ at repo root
-    settings: {
-      next: {
-        rootDir: [__dirname],
-      },
-    },
-    rules: {
-      // We use the App Router (no pages/). Disable this rule to avoid false errors.
-      "next/no-html-link-for-pages": "off",
-    },
-  },
   ...storybook.configs["flat/recommended"],
 ];
 
