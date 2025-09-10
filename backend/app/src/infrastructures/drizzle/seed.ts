@@ -69,8 +69,10 @@ async function seed(countUsers = 10) {
 
     const newFamily: NewFamily = {
       user_id: insertedUser.user_id,
-      adult_num: faker.number.int({ min: 1, max: 3 }),
-      child_num: faker.number.int({ min: 0, max: 3 }),
+      toddler_num: faker.number.int({ min: 0, max: 2 }),
+      minor_num: faker.number.int({ min: 0, max: 3 }),
+      adult_num: faker.number.int({ min: 1, max: 4 }),
+      senior_num: faker.number.int({ min: 0, max: 2 }),
       dog_num: faker.number.int({ min: 0, max: 2 }),
       cat_num: faker.number.int({ min: 0, max: 2 }),
     };
