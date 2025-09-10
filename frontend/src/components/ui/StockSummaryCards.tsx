@@ -1,18 +1,63 @@
 "use client";
 
 import React from "react";
-import { Text } from "@chakra-ui/react";
+import {
+  Text,
+  Box,
+  Flex,
+  Heading,
+  BoxProps,
+  FlexProps,
+} from "@chakra-ui/react";
 // ステータス判定ユーティリティ
 import { calculateStockStatus } from "../../utils/stock-status";
 // StockProvider の hook を利用してプロバイダから items を取得
 import { useStock } from "@/providers/StockProvider";
 // CardTemplate コンポーネント群を利用
-import {
-  CardTemplate,
-  CardHeader,
-  CardTitle,
-  CardContent,
-} from "./CardTemplate";
+
+function CardTemplate(props: BoxProps) {
+  return (
+    <Box
+      borderWidth='1px'
+      borderRadius='xl'
+      bg='white'
+      color='inherit'
+      boxShadow='sm'
+      overflow='hidden'
+      {...props}
+    />
+  );
+}
+
+function CardHeader(props: FlexProps) {
+  return (
+    <Flex
+      as='header'
+      flexDirection='column'
+      px={6}
+      py={4}
+      gap={1.5}
+      align='stretch'
+      {...props}
+    />
+  );
+}
+
+function CardTitle(props: BoxProps) {
+  return (
+    <Heading
+      as='div'
+      size='sm'
+      fontWeight='semibold'
+      lineHeight='short'
+      {...props}
+    />
+  );
+}
+
+function CardContent(props: BoxProps) {
+  return <Box px={6} py={2} {...props} />;
+}
 
 type StockListItem = {
   expire_date?: string | Date | null;
