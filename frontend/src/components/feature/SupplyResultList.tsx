@@ -119,8 +119,9 @@ export const SupplyResultList = ({
           </Text>
           <Text fontSize='sm' color='blue.600' mt={1}>
             大人{familyComposition.adults}名、子供{familyComposition.children}
-            名、 高齢者{familyComposition.elderly}名、ペット
-            {familyComposition.pets}匹
+            名、幼児{familyComposition.infants}名、高齢者
+            {familyComposition.seniors}名、 犬{familyComposition.dogs}匹、猫
+            {familyComposition.cats}匹
           </Text>
         </Box>
       )}

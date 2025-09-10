@@ -6,10 +6,12 @@
  * 家庭成员构成
  */
 export interface FamilyComposition {
-  adults: number; // 成人数量
-  children: number; // 儿童数量
-  elderly: number; // 老人数量
-  pets: number; // 宠物数量
+  adults: number; // 成人数量（18歳以上）
+  children: number; // 儿童数量（18歳未満）
+  infants: number; // 幼児数量（3歳未満）
+  seniors: number; // 高齢者数量（65歳以上）
+  dogs: number; // 犬数量
+  cats: number; // 猫数量
 }
 
 /**
@@ -20,10 +22,12 @@ export interface SupplyRequirement {
   item: string; // 物品名称
   baseAmount: number; // 基础数量
   unit: string; // 单位
-  adultMultiplier: number; // 成人系数
-  childMultiplier: number; // 儿童系数
-  elderlyMultiplier: number; // 老人系数
-  petMultiplier: number; // 宠物系数
+  adultMultiplier: number; // 成人系数（18歳以上）
+  childMultiplier: number; // 儿童系数（18歳未満）
+  infantMultiplier: number; // 幼児系数（3歳未満）
+  seniorMultiplier: number; // 高齢者系数（65歳以上）
+  dogMultiplier: number; // 犬系数
+  catMultiplier: number; // 猫系数
   description: string; // 描述
 }
 

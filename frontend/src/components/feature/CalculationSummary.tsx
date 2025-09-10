@@ -143,14 +143,24 @@ export const CalculationSummary = ({
               👶 子供 {familyComposition.children}名
             </Badge>
           )}
-          {familyComposition.elderly > 0 && (
-            <Badge colorPalette='purple' variant='subtle'>
-              👴 高齢者 {familyComposition.elderly}名
+          {familyComposition.infants > 0 && (
+            <Badge colorPalette='blue' variant='subtle'>
+              🍼 幼児 {familyComposition.infants}名
             </Badge>
           )}
-          {familyComposition.pets > 0 && (
+          {familyComposition.seniors > 0 && (
+            <Badge colorPalette='purple' variant='subtle'>
+              👴 高齢者 {familyComposition.seniors}名
+            </Badge>
+          )}
+          {familyComposition.dogs > 0 && (
             <Badge colorPalette='orange' variant='subtle'>
-              🐕 ペット {familyComposition.pets}匹
+              🐕 犬 {familyComposition.dogs}匹
+            </Badge>
+          )}
+          {familyComposition.cats > 0 && (
+            <Badge colorPalette='orange' variant='subtle'>
+              � 猫 {familyComposition.cats}匹
             </Badge>
           )}
         </Flex>

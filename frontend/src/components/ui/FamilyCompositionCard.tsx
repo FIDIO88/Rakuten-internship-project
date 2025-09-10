@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import {
   Box,
   Field,
@@ -11,6 +11,11 @@ import {
   VStack,
   Button,
 } from "@chakra-ui/react";
+import {
+  getFamilyComposition,
+  updateFamilyComposition,
+  type FamilyComposition,
+} from "@/utils/family-api";
 
 const toNonNegativeInt = (value: string): number => {
   const num = parseInt(value, 10);
@@ -25,12 +30,76 @@ export function FamilyCompositionCard() {
   const [seniors, setSeniors] = useState<number>(0);
   const [dogs, setDogs] = useState<number>(0);
   const [cats, setCats] = useState<number>(0);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isUpdating, setIsUpdating] = useState<boolean>(false);
 
   // ペットは合計に含めない（画像の例に合わせる）
   const humanTotal = useMemo(
     () => adults + children + infants + seniors,
     [adults, children, infants, seniors]
   );
+
+  // 家族構成情報を取得
+  const fetchFamilyComposition = async () => {
+    setIsLoading(true);
+    try {
+      console.log("家族構成データを取得中...");
+      const data: FamilyComposition = await getFamilyComposition();
+      console.log("取得した家族構成データ:", data);
+
+      // 各値が有効な数値かチェック
+      const isValidNumber = (val: unknown): val is number =>
+        typeof val === "number" && !isNaN(val) && isFinite(val);
+
+      setInfants(isValidNumber(data.infants) ? data.infants : 0);
+      setChildren(isValidNumber(data.children) ? data.children : 0);
+      setAdults(isValidNumber(data.adults) ? data.adults : 0);
+      setSeniors(isValidNumber(data.seniors) ? data.seniors : 0);
+      setCats(isValidNumber(data.cats) ? data.cats : 0);
+      setDogs(isValidNumber(data.dogs) ? data.dogs : 0);
+
+      console.log("家族構成データの設定完了");
+    } catch (error) {
+      console.error("API呼び出しエラー:", error);
+      // エラー時はデフォルト値を設定
+      setInfants(0);
+      setChildren(0);
+      setAdults(0);
+      setSeniors(0);
+      setCats(0);
+      setDogs(0);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // 家族構成情報を更新
+  const handleUpdateFamilyComposition = async () => {
+    setIsUpdating(true);
+    try {
+      const composition: FamilyComposition = {
+        infants,
+        children,
+        adults,
+        seniors,
+        cats,
+        dogs,
+      };
+
+      await updateFamilyComposition(composition);
+      console.log("家族構成が正常に更新されました");
+      // 成功時の処理（備蓄量計算など）
+    } catch (error) {
+      console.error("API呼び出しエラー:", error);
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  // コンポーネントマウント時に家族構成を取得
+  useEffect(() => {
+    fetchFamilyComposition();
+  }, []);
 
   return (
     <Box
@@ -44,9 +113,16 @@ export function FamilyCompositionCard() {
             👪
           </Text>
           家族構成
+          {isLoading && (
+            <Text fontSize='sm' color='blue.500'>
+              読み込み中...
+            </Text>
+          )}
         </Heading>
         <Text color='gray.600' fontSize='sm'>
-          各カテゴリの人数を入力してください
+          {isLoading
+            ? "データを取得しています..."
+            : "各カテゴリの人数を入力してください"}
         </Text>
 
         <Stack gap='12px'>
@@ -61,6 +137,7 @@ export function FamilyCompositionCard() {
               min={0}
               value={String(infants)}
               onChange={(e) => setInfants(toNonNegativeInt(e.target.value))}
+              disabled={isLoading}
             />
           </Field.Root>
 
@@ -75,6 +152,7 @@ export function FamilyCompositionCard() {
               min={0}
               value={String(children)}
               onChange={(e) => setChildren(toNonNegativeInt(e.target.value))}
+              disabled={isLoading}
             />
           </Field.Root>
 
@@ -89,6 +167,7 @@ export function FamilyCompositionCard() {
               min={0}
               value={String(adults)}
               onChange={(e) => setAdults(toNonNegativeInt(e.target.value))}
+              disabled={isLoading}
             />
           </Field.Root>
 
@@ -103,6 +182,7 @@ export function FamilyCompositionCard() {
               min={0}
               value={String(seniors)}
               onChange={(e) => setSeniors(toNonNegativeInt(e.target.value))}
+              disabled={isLoading}
             />
           </Field.Root>
 
@@ -116,6 +196,7 @@ export function FamilyCompositionCard() {
               min={0}
               value={String(dogs)}
               onChange={(e) => setDogs(toNonNegativeInt(e.target.value))}
+              disabled={isLoading}
             />
           </Field.Root>
 
@@ -129,6 +210,7 @@ export function FamilyCompositionCard() {
               min={0}
               value={String(cats)}
               onChange={(e) => setCats(toNonNegativeInt(e.target.value))}
+              disabled={isLoading}
             />
           </Field.Root>
         </Stack>
@@ -159,8 +241,11 @@ export function FamilyCompositionCard() {
             display='inline-block'
             px={3}
             py={1.5}
+            onClick={handleUpdateFamilyComposition}
+            loading={isUpdating}
+            disabled={isLoading || isUpdating}
           >
-            備蓄量計算
+            {isUpdating ? "更新中..." : "備蓄量計算"}
           </Button>
         </Box>
       </VStack>
