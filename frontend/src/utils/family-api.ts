@@ -39,13 +39,26 @@ export interface FamilyComposition {
 
 /**
  * 家族構成情報を取得
+ * @param allowUnauthenticated 認証されていない場合でも401エラーを許容するかどうか
  */
-export const getFamilyComposition = async (): Promise<FamilyComposition> => {
+export const getFamilyComposition = async (
+  allowUnauthenticated: boolean = false
+): Promise<FamilyComposition | null> => {
   console.log("API呼び出し開始:", `${API_BASE_URL}/get`);
 
   const response = await fetch(`${API_BASE_URL}/get`);
 
   console.log("APIレスポンスステータス:", response.status, response.statusText);
+
+  // 認証エラーの場合の処理
+  if (response.status === 401) {
+    if (allowUnauthenticated) {
+      console.log("認証されていませんが、許容されています");
+      return null; // 認証されていない場合はnullを返す
+    } else {
+      throw new Error("認証が必要です");
+    }
+  }
 
   if (!response.ok) {
     throw new Error(
@@ -80,9 +93,11 @@ export const getFamilyComposition = async (): Promise<FamilyComposition> => {
 
 /**
  * 家族構成情報を更新
+ * authFetchを使用して認証が必要な場合はログインモーダルを表示
  */
 export const updateFamilyComposition = async (
-  composition: FamilyComposition
+  composition: FamilyComposition,
+  authFetch: (url: string, options?: RequestInit) => Promise<Response>
 ): Promise<void> => {
   // フロントエンド形式からAPI形式に変換
   const requestData: FamilyCompositionRequest = {
@@ -94,7 +109,7 @@ export const updateFamilyComposition = async (
     cat_num: composition.cats,
   };
 
-  const response = await fetch(`${API_BASE_URL}/update`, {
+  const response = await authFetch("/api/v1/auth/families/update", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
