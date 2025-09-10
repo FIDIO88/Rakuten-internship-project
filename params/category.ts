@@ -12,7 +12,23 @@
  */
 
 /** 英語カテゴリ */
-export type Category = "Water" | "Food" | "MobileBattery" | "GasCylinder";
+export type Category =
+  | "Water"
+  | "Food"
+  | "MobileBattery"
+  | "GasCylinder"
+  | "DryCellBattery"
+  | "PortableToilet"
+  | "CassetteStove"
+  | "EmergencyRadio"
+  | "Flashlight"
+  | "ToiletPaper"
+  | "FirstAidKit"
+  | "BabyBottle"
+  | "Diapers"
+  | "InfantFormula"
+  | "Thermometer"
+  | "PetFood";
 
 /** 英語カテゴリ → 日本語ラベルの対応表 */
 export const CategoryLabels: Record<Category, string> = {
@@ -20,6 +36,18 @@ export const CategoryLabels: Record<Category, string> = {
   Food: "食料",
   MobileBattery: "モバイルバッテリー",
   GasCylinder: "ガスボンベ",
+  DryCellBattery: "乾電池",
+  PortableToilet: "簡易トイレ",
+  CassetteStove: "カセットコンロ",
+  EmergencyRadio: "防災ラジオ",
+  Flashlight: "懐中電灯",
+  ToiletPaper: "トイレットペーパー",
+  FirstAidKit: "救急箱",
+  BabyBottle: "哺乳瓶",
+  Diapers: "紙おむつ",
+  InfantFormula: "粉ミルク",
+  Thermometer: "体温計",
+  PetFood: "ペットフード",
 };
 
 /** ランタイムで利用できるカテゴリ配列 */
@@ -30,7 +58,9 @@ export type StockDataRecordType = {
   category: Category;
   jpCategory: string;
   perAdult: number;
-  perChild: number;
+  perToddler: number; // 乳幼児あたり
+  perMinor: number; // 未成年（幼児以外）あたり
+  perSenior: number; // 高齢者あたり
   perDog: number;
   perCat: number;
   perGroup: number; //1グループあたり
@@ -45,28 +75,34 @@ type StockDataRecordBase = Omit<StockDataRecordType, "jpCategory">;
 const baseStockDataRecordMap = {
   Water: {
     category: "Water",
-    perAdult: 3,
-    perChild: 1,
-    perDog: 1,
-    perCat: 1,
-    perGroup: 1,
+    perAdult: 21,
+    perToddler: 7,
+    perMinor: 21,
+    perSenior: 21,
+    perDog: 7,
+    perCat: 7,
+    perGroup: 0,
     unit: "L",
     searchKeywords: ["水", "ミネラルウォーター", "ペットボトル"],
   },
   Food: {
     category: "Food",
-    perAdult: 3,
-    perChild: 1,
-    perDog: 1,
-    perCat: 1,
-    perGroup: 1,
+    perAdult: 21,
+    perToddler: 7,
+    perMinor: 21,
+    perSenior: 21,
+    perDog: 0,
+    perCat: 0,
+    perGroup: 0,
     unit: "食",
     searchKeywords: ["非常食", "レトルト食品", "缶詰"],
   },
   MobileBattery: {
     category: "MobileBattery",
     perAdult: 1,
-    perChild: 0,
+    perToddler: 0,
+    perMinor: 1,
+    perSenior: 1,
     perDog: 0,
     perCat: 0,
     perGroup: 0,
@@ -75,13 +111,159 @@ const baseStockDataRecordMap = {
   },
   GasCylinder: {
     category: "GasCylinder",
-    perAdult: 1,
-    perChild: 0,
+    perAdult: 0,
+    perToddler: 0,
+    perMinor: 0,
+    perSenior: 0,
+    perDog: 0,
+    perCat: 0,
+    perGroup: 13,
+    unit: "本",
+    searchKeywords: ["ガスボンベ"],
+  },
+  DryCellBattery: {
+    category: "DryCellBattery",
+    perAdult: 3,
+    perToddler: 0,
+    perMinor: 3,
+    perSenior: 3,
     perDog: 0,
     perCat: 0,
     perGroup: 0,
     unit: "本",
-    searchKeywords: ["ガスボンベ"],
+    searchKeywords: ["乾電池", "単三", "単四"],
+  },
+  PortableToilet: {
+    category: "PortableToilet",
+    perAdult: 14,
+    perToddler: 0,
+    perMinor: 14,
+    perSenior: 14,
+    perDog: 0,
+    perCat: 0,
+    perGroup: 0,
+    unit: "個",
+    searchKeywords: ["簡易トイレ", "非常用トイレ"],
+  },
+  CassetteStove: {
+    category: "CassetteStove",
+    perAdult: 0,
+    perToddler: 0,
+    perMinor: 0,
+    perSenior: 0,
+    perDog: 0,
+    perCat: 0,
+    perGroup: 1,
+    unit: "台",
+    searchKeywords: ["カセットコンロ", "ポータブルコンロ"],
+  },
+  EmergencyRadio: {
+    category: "EmergencyRadio",
+    perAdult: 0,
+    perToddler: 0,
+    perMinor: 0,
+    perSenior: 0,
+    perDog: 0,
+    perCat: 0,
+    perGroup: 1,
+    unit: "台",
+    searchKeywords: ["防災ラジオ"],
+  },
+  Flashlight: {
+    category: "Flashlight",
+    perAdult: 1,
+    perToddler: 0,
+    perMinor: 0,
+    perSenior: 0,
+    perDog: 0,
+    perCat: 0,
+    perGroup: 0,
+    unit: "本",
+    searchKeywords: ["懐中電灯", "ライト"],
+  },
+  ToiletPaper: {
+    category: "ToiletPaper",
+    perAdult: 1,
+    perToddler: 0,
+    perMinor: 1,
+    perSenior: 1,
+    perDog: 0,
+    perCat: 0,
+    perGroup: 0,
+    unit: "ロール",
+    searchKeywords: ["トイレットペーパー"],
+  },
+  FirstAidKit: {
+    category: "FirstAidKit",
+    perAdult: 0,
+    perToddler: 0,
+    perMinor: 0,
+    perSenior: 0,
+    perDog: 0,
+    perCat: 0,
+    perGroup: 1,
+    unit: "セット",
+    searchKeywords: ["救急箱", "救急セット"],
+  },
+  BabyBottle: {
+    category: "BabyBottle",
+    perAdult: 0,
+    perToddler: 1,
+    perMinor: 0,
+    perSenior: 0,
+    perDog: 0,
+    perCat: 0,
+    perGroup: 0,
+    unit: "本",
+    searchKeywords: ["哺乳瓶"],
+  },
+  Diapers: {
+    category: "Diapers",
+    perAdult: 0,
+    perToddler: 7,
+    perMinor: 0,
+    perSenior: 7,
+    perDog: 0,
+    perCat: 0,
+    perGroup: 0,
+    unit: "枚",
+    searchKeywords: ["紙おむつ", "おむつ"],
+  },
+  InfantFormula: {
+    category: "InfantFormula",
+    perAdult: 0,
+    perToddler: 1,
+    perMinor: 0,
+    perSenior: 0,
+    perDog: 0,
+    perCat: 0,
+    perGroup: 0,
+    unit: "缶",
+    searchKeywords: ["粉ミルク"],
+  },
+  Thermometer: {
+    category: "Thermometer",
+    perAdult: 0,
+    perToddler: 0,
+    perMinor: 0,
+    perSenior: 0,
+    perDog: 0,
+    perCat: 0,
+    perGroup: 1,
+    unit: "本",
+    searchKeywords: ["体温計"],
+  },
+  PetFood: {
+    category: "PetFood",
+    perAdult: 0,
+    perToddler: 0,
+    perMinor: 0,
+    perSenior: 0,
+    perDog: 21,
+    perCat: 21,
+    perGroup: 0,
+    unit: "食",
+    searchKeywords: ["ペットフード", "ドッグフード", "キャットフード"],
   },
 } as const satisfies { [K in Category]: StockDataRecordBase & { category: K } };
 

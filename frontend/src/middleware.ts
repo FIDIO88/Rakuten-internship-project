@@ -43,7 +43,8 @@ export function middleware(request: NextRequest) {
         "form-action": ["'self'"],
         "frame-ancestors": ["'none'"],
         "frame-src": ["'self'"],
-        "img-src": ["'self'"],
+        // Allow self + https + data/blob for thumbnails from external CDNs
+        "img-src": ["'self'", "https:", "data:", "blob:"],
         "media-src": ["*"],
         "object-src": ["'none'"],
         "script-src": [`'self'`, `'nonce-${nonce}'`, "'strict-dynamic'"],

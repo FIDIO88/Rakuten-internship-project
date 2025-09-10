@@ -41,8 +41,15 @@ app.get(
   }),
   async (c) => {
     const userId = c.get("userId");
-    const data = await getFamilies(userId);
-    return c.json({ success: true, data }, StatusCode.OK);
+    const result = await getFamilies(userId);
+    if (result.success) {
+      return c.json({ success: true, data: result.data }, StatusCode.OK);
+    } else {
+      return c.json(
+        { success: false, message: result.error },
+        StatusCode.BAD_REQUEST,
+      );
+    }
   },
 );
 
