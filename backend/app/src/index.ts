@@ -1,3 +1,5 @@
+import "@valibot/i18n/ja"; // Valibot 日本語メッセージを登録
+import * as v from "valibot";
 import { Hono } from "hono";
 import { logger } from "hono/logger";
 import { secureHeaders } from "hono/secure-headers";
@@ -8,6 +10,9 @@ import { app as v1Router } from "@routes/v1/index";
 import { openAPIRouteHandler } from "hono-openapi";
 import { StatusCode } from "~/utils/StatusCode";
 import { Scalar } from "@scalar/hono-api-reference";
+
+// Valibot のメッセージ言語を日本語に固定
+v.setGlobalConfig({ lang: "ja" });
 
 process.on("uncaughtException", (error) => {
   // AbortErrorや接続切断エラーの場合はログを抑制
@@ -97,7 +102,7 @@ if (process.env.NODE_ENV === "development") {
           version: "0.0.0",
           description: "API Docs",
         },
-        servers: [{ url: "http://localhost:3001", description: "API Server" }],
+        servers: [{ url: "http://localhost:3000", description: "API Server" }],
       },
     }),
   );
@@ -109,11 +114,11 @@ if (process.env.NODE_ENV === "development") {
       };
     }),
   );
-  console.log("Documentation available at http://localhost:3001/api/docs");
+  console.log("Documentation available at http://localhost:3000/api/docs");
 }
 
 Bun.serve({
-  port: 4001,
+  port: 4000,
   fetch: async (req, server) => {
     try {
       return await app.fetch(req, server);
@@ -149,5 +154,5 @@ Bun.serve({
 });
 
 console.log(
-  "Server started at http://localhost:4001/api and is proxied to http://localhost:3001/api",
+  "Server started at http://localhost:4000/api and is proxied to http://localhost:3000/api",
 );
