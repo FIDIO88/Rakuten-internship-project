@@ -3,8 +3,7 @@
 import React from "react";
 import { Box, HStack, SimpleGrid, Text } from "@chakra-ui/react";
 import type { Category } from "@team5/params";
-
-export type StockLevel = "good" | "warn" | "bad";
+import type { StockLevel } from "@/utils/calc-required-stock";
 
 export type StockStatusItem = {
   category: Category;

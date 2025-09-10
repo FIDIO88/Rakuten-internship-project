@@ -4,17 +4,17 @@ import {
   type StockDataRecordType,
 } from "@team5/params";
 
-export type FamilyComposition = {
+// Household composition (clearer naming; groups omitted as it's always 1)
+export type FamilyCounts = {
   adults: number;
   minors: number;
   toddlers: number;
   seniors: number;
   dogs: number;
   cats: number;
-  groups: number;
 };
 
-export type RequiredPerCategory = {
+export type CategoryRequirement = {
   category: Category;
   jpCategory: string;
   unit: string;
@@ -26,8 +26,8 @@ export type RequiredPerCategory = {
  * Source coefficients are defined in @team5/params.
  */
 export function calculateRequiredStock(
-  family: FamilyComposition
-): RequiredPerCategory[] {
+  family: FamilyCounts
+): CategoryRequirement[] {
   const rows: readonly StockDataRecordType[] = toArray();
   return rows
     .map((rec) => ({
@@ -41,7 +41,8 @@ export function calculateRequiredStock(
         rec.perSenior * family.seniors +
         rec.perDog * family.dogs +
         rec.perCat * family.cats +
-        rec.perGroup * family.groups,
+        // groups is always 1
+        rec.perGroup * 1,
     }))
     .filter((r) => r.need > 0);
 }
@@ -59,8 +60,8 @@ export function formatPaddedRatio(
   return `${pad(current, cd)}/${pad(need, nd)}${unit}`;
 }
 
-export type Level = "good" | "warn" | "bad";
-export function getLevel(current: number, need: number): Level {
+export type StockLevel = "good" | "warn" | "bad";
+export function getStockLevel(current: number, need: number): StockLevel {
   if (need <= 0) return "good";
   if (current >= need) return "good";
   if (current < need * 0.5) return "bad";
