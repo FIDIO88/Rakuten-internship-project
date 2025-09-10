@@ -6,6 +6,7 @@ import { FiRefreshCw } from "react-icons/fi";
 import { useStock } from "@/providers/StockProvider";
 import { StockAddForm } from "@/components/ui/StockAddForm";
 import { StockListTable } from "@/components/ui/StockListTable";
+import { PresentAndNecessaryStock } from "@components/layout/PresentAndNecessaryStock";
 
 export default function StockPage() {
   const { error, refresh } = useStock();
@@ -13,7 +14,7 @@ export default function StockPage() {
   return (
     <>
       {/* Loading overlay is provided by StockProvider */}
-
+      <PresentAndNecessaryStock />
       <VStack align='stretch' gap={6} p={6}>
         <HStack justify='space-between'>
           <Heading size='lg'>在庫一覧</Heading>
