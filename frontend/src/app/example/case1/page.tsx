@@ -44,7 +44,7 @@ export default function Case1Page() {
 const data = toArray(); // 全件の配列を取得
 // data[0] には { category, jpCategory, perAdult, ... } が入っています
 // 例えば個別アクセス: data[0].category, data[0].jpCategory
-// 数値: data[0].perAdult, data[0].perChild, data[0].perDog, data[0].perCat
+// 数値: data[0].perAdult, data[0].perToddler, data[0].perMinor, data[0].perSenior, data[0].perDog, data[0].perCat
 // 単位やキーワード: data[0].unit, data[0].searchKeywords`}
             </Code>
           </Box>
@@ -62,7 +62,9 @@ const data = toArray(); // 全件の配列を取得
                 <Table.ColumnHeader>英語カテゴリ</Table.ColumnHeader>
                 <Table.ColumnHeader>日本語</Table.ColumnHeader>
                 <Table.ColumnHeader textAlign='end'>成人</Table.ColumnHeader>
-                <Table.ColumnHeader textAlign='end'>子供</Table.ColumnHeader>
+                <Table.ColumnHeader textAlign='end'>幼児</Table.ColumnHeader>
+                <Table.ColumnHeader textAlign='end'>未成年</Table.ColumnHeader>
+                <Table.ColumnHeader textAlign='end'>高齢者</Table.ColumnHeader>
                 <Table.ColumnHeader textAlign='end'>犬</Table.ColumnHeader>
                 <Table.ColumnHeader textAlign='end'>猫</Table.ColumnHeader>
                 <Table.ColumnHeader>単位</Table.ColumnHeader>
@@ -75,7 +77,9 @@ const data = toArray(); // 全件の配列を取得
                   <Table.Cell>{row.category}</Table.Cell>
                   <Table.Cell>{row.jpCategory}</Table.Cell>
                   <Table.Cell textAlign='end'>{row.perAdult}</Table.Cell>
-                  <Table.Cell textAlign='end'>{row.perChild}</Table.Cell>
+                  <Table.Cell textAlign='end'>{row.perToddler}</Table.Cell>
+                  <Table.Cell textAlign='end'>{row.perMinor}</Table.Cell>
+                  <Table.Cell textAlign='end'>{row.perSenior}</Table.Cell>
                   <Table.Cell textAlign='end'>{row.perDog}</Table.Cell>
                   <Table.Cell textAlign='end'>{row.perCat}</Table.Cell>
                   <Table.Cell>{row.unit}</Table.Cell>
