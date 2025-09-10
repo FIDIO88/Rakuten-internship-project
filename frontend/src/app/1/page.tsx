@@ -9,6 +9,7 @@ import {
   Stack,
   Text,
   VStack,
+  Button,
 } from "@chakra-ui/react";
 
 const toNonNegativeInt = (value: string): number => {
@@ -63,15 +64,15 @@ export default function FamilyCompositionPage() {
             <Stack gap='12px'>
               <Field.Root>
                 <Field.Label display='flex' alignItems='center' gap={2}>
-                  <Text aria-hidden>👤</Text>
-                  大人（18歳以上）
+                  <Text aria-hidden>🍼</Text>
+                  幼児（3歳未満）
                 </Field.Label>
                 <Input
                   type='number'
                   inputMode='numeric'
                   min={0}
-                  value={String(adults)}
-                  onChange={(e) => setAdults(toNonNegativeInt(e.target.value))}
+                  value={String(infants)}
+                  onChange={(e) => setInfants(toNonNegativeInt(e.target.value))}
                 />
               </Field.Root>
 
@@ -93,15 +94,15 @@ export default function FamilyCompositionPage() {
 
               <Field.Root>
                 <Field.Label display='flex' alignItems='center' gap={2}>
-                  <Text aria-hidden>🍼</Text>
-                  幼児（3歳未満）
+                  <Text aria-hidden>👤</Text>
+                  大人（18歳以上）
                 </Field.Label>
                 <Input
                   type='number'
                   inputMode='numeric'
                   min={0}
-                  value={String(infants)}
-                  onChange={(e) => setInfants(toNonNegativeInt(e.target.value))}
+                  value={String(adults)}
+                  onChange={(e) => setAdults(toNonNegativeInt(e.target.value))}
                 />
               </Field.Root>
 
@@ -146,7 +147,7 @@ export default function FamilyCompositionPage() {
               </Field.Root>
             </Stack>
 
-            <Box pt={2}>
+            <Box pt={2} textAlign='center'>
               <Box
                 as='span'
                 display='inline-block'
@@ -159,6 +160,21 @@ export default function FamilyCompositionPage() {
               >
                 <Text fontWeight='semibold'>合計: {humanTotal}名</Text>
               </Box>
+            </Box>
+            <Box pt={2} textAlign='center'>
+              <Button
+                variant='outline'
+                colorPalette='primary'
+                borderWidth='1px'
+                borderColor='gray.200'
+                rounded='md'
+                bg='white'
+                display='inline-block'
+                px={3}
+                py={1.5}
+              >
+                備蓄量計算
+              </Button>
             </Box>
           </VStack>
         </Box>
