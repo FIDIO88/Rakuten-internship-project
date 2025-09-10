@@ -39,8 +39,10 @@ export const families = pgTable(
     family_id: uuid()
       .primaryKey()
       .default(sql`gen_random_uuid()`),
-    child_num: integer().notNull().default(0),
+    toddler_num: integer().notNull().default(0),
+    minor_num: integer().notNull().default(0),
     adult_num: integer().notNull().default(0),
+    senior_num: integer().notNull().default(0),
     cat_num: integer().notNull().default(0),
     dog_num: integer().notNull().default(0),
     user_id: uuid()
