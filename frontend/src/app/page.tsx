@@ -29,11 +29,14 @@ export default function Home() {
       dogs: 0,
       cats: 0,
     });
+  // 初期化完了状態を追加
+  const [isInitialized, setIsInitialized] = useState<boolean>(false);
 
   // 計算結果を処理する関数
   const handleCalculationComplete = useCallback(
     (requirements: CategoryRequirement[]) => {
       setCalculationResults(requirements);
+      setIsInitialized(true); // 初回計算完了をマーク
       console.log("計算結果を受信:", requirements);
     },
     []
@@ -113,13 +116,49 @@ export default function Home() {
           <GridItem>
             <VStack align='stretch' gap={8}>
               {/* 備蓄結果リスト */}
-              <Box>
-                <SupplyResultList
-                  supplies={calculatedSupplies}
-                  familyComposition={currentFamilyComposition}
-                  totalMembers={totalMembers}
-                  showAnimation={true}
-                />
+              <Box minH={isInitialized ? "auto" : "400px"}>
+                {isInitialized ? (
+                  <SupplyResultList
+                    supplies={calculatedSupplies}
+                    familyComposition={currentFamilyComposition}
+                    totalMembers={totalMembers}
+                    showAnimation={true}
+                  />
+                ) : (
+                  <Box
+                    w='full'
+                    h='400px'
+                    bg='white'
+                    shadow='md'
+                    border='1px solid'
+                    borderColor='gray.200'
+                    rounded='md'
+                    p={6}
+                    display='flex'
+                    alignItems='center'
+                    justifyContent='center'
+                  >
+                    <VStack gap={4}>
+                      <Box
+                        bg='blue.100'
+                        p={4}
+                        rounded='full'
+                        display='flex'
+                        alignItems='center'
+                        justifyContent='center'
+                      >
+                        <Text fontSize='2xl' aria-hidden>
+                          📊
+                        </Text>
+                      </Box>
+                      <Text color='gray.600' textAlign='center'>
+                        家族構成の読み込み中...
+                        <br />
+                        計算結果をお待ちください
+                      </Text>
+                    </VStack>
+                  </Box>
+                )}
               </Box>
 
               {/* 計算方法説明 */}
@@ -127,7 +166,7 @@ export default function Home() {
                 <Heading size='md' mb={4} color='gray.700'>
                   計算方法
                 </Heading>
-                <CalculationMethod showAnimation={true} />
+                <CalculationMethod showAnimation={isInitialized} />
               </Box>
             </VStack>
           </GridItem>

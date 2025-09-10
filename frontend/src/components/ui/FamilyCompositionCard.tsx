@@ -21,6 +21,8 @@ import {
   type FamilyCounts,
   type CategoryRequirement,
 } from "@/utils/calc-required-stock";
+import { useAuth } from "@providers/AuthProvider";
+import { useRouter } from "next/navigation";
 
 const toNonNegativeInt = (value: string): number => {
   const num = parseInt(value, 10);
@@ -37,14 +39,18 @@ export function FamilyCompositionCard({
   onCalculationComplete,
   onFamilyCompositionChange,
 }: FamilyCompositionCardProps = {}) {
-  const [adults, setAdults] = useState<number>(2);
-  const [children, setChildren] = useState<number>(1);
-  const [infants, setInfants] = useState<number>(0); // 幼児（3歳未満）
+  // 初期値を0に設定し、データ読み込み完了まで計算しない
+  const [adults, setAdults] = useState<number>(0);
+  const [children, setChildren] = useState<number>(0);
+  const [infants, setInfants] = useState<number>(0);
   const [seniors, setSeniors] = useState<number>(0);
   const [dogs, setDogs] = useState<number>(0);
   const [cats, setCats] = useState<number>(0);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(true); // 初期状態はtrue
   const [isUpdating, setIsUpdating] = useState<boolean>(false);
+  const [isInitialized, setIsInitialized] = useState<boolean>(false); // 初期化完了フラグ
+
+  const { authFetch } = useAuth();
 
   // 回调函数的ref，避免useEffect依赖问题
   const onFamilyCompositionChangeRef = useRef(onFamilyCompositionChange);
@@ -59,9 +65,9 @@ export function FamilyCompositionCard({
     [adults, children, infants, seniors, dogs, cats]
   );
 
-  // 家族構成データの変更を通知
+  // 家族構成データの変更を通知（初期化完了後のみ）
   useEffect(() => {
-    if (onFamilyCompositionChangeRef.current) {
+    if (onFamilyCompositionChangeRef.current && isInitialized) {
       const currentComposition: FamilyComposition = {
         adults,
         children,
@@ -72,11 +78,11 @@ export function FamilyCompositionCard({
       };
       onFamilyCompositionChangeRef.current(currentComposition);
     }
-  }, [adults, children, infants, seniors, dogs, cats]); // onFamilyCompositionChangeを依存から除去
+  }, [adults, children, infants, seniors, dogs, cats, isInitialized]);
 
-  // 実時計算：数字変更時に自動的に備蓄量を計算
+  // 実時計算：数字変更時に自動的に備蓄量を計算（初期化完了後のみ）
   useEffect(() => {
-    if (onCalculationCompleteRef.current) {
+    if (onCalculationCompleteRef.current && isInitialized) {
       // 総人数をチェック
       const totalMembers = adults + children + infants + seniors + dogs + cats;
 
@@ -101,43 +107,59 @@ export function FamilyCompositionCard({
       // 計算結果を親コンポーネントに通知
       onCalculationCompleteRef.current(requirements);
     }
-  }, [adults, children, infants, seniors, dogs, cats]); // onCalculationCompleteを依存から除去
+  }, [adults, children, infants, seniors, dogs, cats, isInitialized]);
 
   // 家族構成情報を取得
   const fetchFamilyComposition = async () => {
     setIsLoading(true);
     try {
       console.log("家族構成データを取得中...");
-      const data: FamilyComposition = await getFamilyComposition();
-      console.log("取得した家族構成データ:", data);
+      // 初期読み込みでは401を許容
+      const data = await getFamilyComposition(true);
 
-      // 各値が有効な数値かチェック
-      const isValidNumber = (val: unknown): val is number =>
-        typeof val === "number" && !isNaN(val) && isFinite(val);
+      if (data) {
+        // APIからデータを取得できた場合
+        console.log("取得した家族構成データ:", data);
 
-      setInfants(isValidNumber(data.infants) ? data.infants : 0);
-      setChildren(isValidNumber(data.children) ? data.children : 0);
-      setAdults(isValidNumber(data.adults) ? data.adults : 0);
-      setSeniors(isValidNumber(data.seniors) ? data.seniors : 0);
-      setCats(isValidNumber(data.cats) ? data.cats : 0);
-      setDogs(isValidNumber(data.dogs) ? data.dogs : 0);
+        // 各値が有効な数値かチェック
+        const isValidNumber = (val: unknown): val is number =>
+          typeof val === "number" && !isNaN(val) && isFinite(val);
 
-      console.log("家族構成データの設定完了");
+        setInfants(isValidNumber(data.infants) ? data.infants : 0);
+        setChildren(isValidNumber(data.children) ? data.children : 0);
+        setAdults(isValidNumber(data.adults) ? data.adults : 0);
+        setSeniors(isValidNumber(data.seniors) ? data.seniors : 0);
+        setCats(isValidNumber(data.cats) ? data.cats : 0);
+        setDogs(isValidNumber(data.dogs) ? data.dogs : 0);
+
+        console.log("家族構成データの設定完了");
+      } else {
+        // 認証されていない場合のデフォルト値
+        console.log("認証されていないため、デフォルト値を設定");
+        setAdults(2);
+        setChildren(1);
+        setInfants(0);
+        setSeniors(0);
+        setCats(0);
+        setDogs(0);
+      }
     } catch (error) {
       console.error("API呼び出しエラー:", error);
       // エラー時はデフォルト値を設定
+      setAdults(2);
+      setChildren(1);
       setInfants(0);
-      setChildren(0);
-      setAdults(0);
       setSeniors(0);
       setCats(0);
       setDogs(0);
     } finally {
       setIsLoading(false);
+      setIsInitialized(true); // 初期化完了
     }
   };
 
   // 家族構成情報を更新
+  const router = useRouter();
   const handleUpdateFamilyComposition = async () => {
     setIsUpdating(true);
     try {
@@ -150,8 +172,9 @@ export function FamilyCompositionCard({
         dogs,
       };
 
-      await updateFamilyComposition(composition);
+      await updateFamilyComposition(composition, authFetch);
       console.log("家族構成が正常に登録されました");
+      router.push("/stock");
     } catch (error) {
       console.error("家族登録エラー:", error);
     } finally {
