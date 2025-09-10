@@ -11,6 +11,7 @@ import {
 import { motion } from "framer-motion";
 import { InventoryCard } from "@/components/ui/InventoryCard";
 import type { CategorySectionProps } from "@/types/inventory";
+import { stockDataRecord } from "@team5/params";
 
 /**
  * 库存分类区块组件
@@ -23,7 +24,13 @@ export const InventoryCategorySection = ({
   onDeleteItem,
   onEditItem,
 }: CategorySectionProps) => {
-  const { label, items, totalItems, totalQuantity } = categoryData;
+  const { label, items, totalItems, totalQuantity, category } = categoryData;
+
+  // 从预定义数据中获取该分类的单位
+  const categoryInfo = stockDataRecord.find(
+    (item) => item.category === category
+  );
+  const unit = categoryInfo?.unit || "個"; // 默认单位为"個"
 
   const sectionContent = (
     <Box w='full'>
@@ -34,7 +41,10 @@ export const InventoryCategorySection = ({
         </Heading>
         <HStack gap={4} fontSize='sm' color='gray.600'>
           <Text>{totalItems}個のアイテム</Text>
-          <Text>総数量: {totalQuantity}</Text>
+          <Text>
+            総数量: {totalQuantity}
+            {unit}
+          </Text>
         </HStack>
       </VStack>
 
@@ -44,7 +54,7 @@ export const InventoryCategorySection = ({
           columns={{
             base: 1,
             md: items.length === 1 ? 1 : 2,
-            lg: items.length <= 2 ? items.length : 3,
+            lg: 2,
           }}
           gap={4}
         >
