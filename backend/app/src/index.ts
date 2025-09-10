@@ -11,6 +11,10 @@ import { openAPIRouteHandler } from "hono-openapi";
 import { StatusCode } from "~/utils/StatusCode";
 import { Scalar } from "@scalar/hono-api-reference";
 
+if (!process.env.RAKUTEN_APP_ID) {
+  console.error("ERROR:RAKUTEN_APP_ID is not set in environment variables!!");
+  process.exit(1);
+}
 // Valibot のメッセージ言語を日本語に固定
 v.setGlobalConfig({ lang: "ja" });
 
