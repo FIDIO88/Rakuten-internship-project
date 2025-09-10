@@ -32,7 +32,7 @@ export function ShortageDataProvider({
   children: React.ReactNode;
 }) {
   const { items: stockItems } = useStock();
-  const { authFetch } = useAuth();
+  const { authFetch, isAuthenticated } = useAuth();
   const [shortageItems, setShortageItems] = useState<ShortageItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | undefined>();
@@ -45,6 +45,12 @@ export function ShortageDataProvider({
           return;
         }
 
+        // 認証されていない場合は処理をスキップ
+        if (!isAuthenticated) {
+          setIsLoading(false);
+          return;
+        }
+
         setIsLoading(true);
         setError(undefined);
 
@@ -53,8 +59,14 @@ export function ShortageDataProvider({
           method: "GET",
         });
 
+        // authFetchが401を処理した後も、レスポンスを確認
         if (!familyRes.ok) {
-          throw new Error("家族構成の取得に失敗しました");
+          // 401の場合はauthFetchが自動的にログインモーダルを表示
+          if (familyRes.status === 401) {
+            setIsLoading(false);
+            return; // 認証エラーの場合は処理を中断
+          }
+          throw new Error(`家族構成の取得に失敗しました: ${familyRes.status}`);
         }
 
         const familyData = await familyRes.json();
@@ -103,7 +115,7 @@ export function ShortageDataProvider({
     };
 
     calculateShortageItems();
-  }, [authFetch, stockItems]);
+  }, [authFetch, stockItems, isAuthenticated]);
 
   return (
     <ShortageDataContext.Provider value={{ shortageItems, isLoading, error }}>

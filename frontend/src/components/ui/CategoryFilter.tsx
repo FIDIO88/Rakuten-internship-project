@@ -15,7 +15,7 @@ export function CategoryFilter() {
   const [selected, setSelected] = useState<CategoryFilterValue>("all");
   const { setDisplayCategory } = useDisplayCategory();
   const { items: stockItems } = useStock();
-  const { authFetch } = useAuth();
+  const { authFetch, isAuthenticated } = useAuth();
   const [shortageCategories, setShortageCategories] = useState<
     Category[] | null
   >(null);
@@ -28,6 +28,12 @@ export function CategoryFilter() {
       return;
     }
 
+    // 認証されていない場合は処理をスキップ
+    if (!isAuthenticated) {
+      setIsInitialized(true);
+      return;
+    }
+
     const fetchFamilyAndCalculateShortage = async () => {
       try {
         // 家族構成を取得
@@ -35,8 +41,13 @@ export function CategoryFilter() {
           method: "GET",
         });
 
+        // authFetchが401を処理した後も、レスポンスを確認
         if (!familyRes.ok) {
-          throw new Error("家族構成の取得に失敗しました");
+          // 401の場合はauthFetchが自動的にログインモーダルを表示
+          if (familyRes.status === 401) {
+            return; // 認証エラーの場合は処理を中断
+          }
+          throw new Error(`家族構成の取得に失敗しました: ${familyRes.status}`);
         }
 
         const familyData = await familyRes.json();
@@ -76,7 +87,7 @@ export function CategoryFilter() {
     };
 
     fetchFamilyAndCalculateShortage();
-  }, [authFetch, stockItems, setDisplayCategory]);
+  }, [authFetch, stockItems, setDisplayCategory, isAuthenticated]);
 
   // 表示するカテゴリー項目を生成（不足カテゴリーのみ）
   const items: Array<{ key: CategoryFilterValue; label: string }> =
