@@ -8,6 +8,7 @@ import "./storybook-styles.css"; // Storybook 専用 CSS
 import React from "react";
 import { ChakraProvider } from "@chakra-ui/react";
 import { system } from "../src/styles/chakra-theme";
+import { AuthProvider } from "../src/providers/AuthProvider";
 
 const PreviewContainer = ({ children, context, ...props }) => {
   // theme className は withThemeByClassName decorator が body に付与
@@ -60,7 +61,9 @@ export const decorators = [
     }
     return (
       <ChakraProvider value={system}>
-        <Story />
+        <AuthProvider>
+          <Story />
+        </AuthProvider>
       </ChakraProvider>
     );
   },

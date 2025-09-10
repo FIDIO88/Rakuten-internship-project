@@ -11,8 +11,10 @@ import {
 import { db } from "@drizzle/index";
 import { users } from "@drizzle/schemas/users";
 import { eq } from "drizzle-orm";
+import { app as StockRouter } from "./stock";
+import { app as FamiliesRouter } from "./families";
 
-type Variables = {
+export type Variables = {
   userId: string;
 };
 
@@ -41,7 +43,8 @@ app.use("*", async (c, next) => {
     );
   }
 });
-
+app.route("stock/", StockRouter);
+app.route("families/", FamiliesRouter);
 // サンプル: 認証済みで userId が取得できる
 app.get(
   "me",
@@ -114,6 +117,9 @@ app.get(
       );
     }
 
-    return c.json({ success: true, nickname: rows[0].nickname }, StatusCode.OK);
+    return c.json(
+      { success: true, data: { nickname: rows[0].nickname } },
+      StatusCode.OK,
+    );
   },
 );

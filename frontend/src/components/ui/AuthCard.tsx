@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useAuth } from "@/providers/AuthProvider";
 import {
   Box,
   Button,
@@ -13,6 +14,7 @@ import {
 } from "@chakra-ui/react";
 
 export function AuthCard() {
+  const { login, signup } = useAuth();
   const [userName, setUserName] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [nickname, setNickname] = useState<string>("");
@@ -21,46 +23,12 @@ export function AuthCard() {
   const isNicknameRequiredError = status === "Nickname is required for sign up";
   const [mode, setMode] = useState<"in" | "up">("in");
 
-  const isErrorResponse = (value: unknown): value is { message: string } => {
-    return (
-      typeof value === "object" &&
-      value !== null &&
-      "message" in value &&
-      typeof (value as { message: unknown }).message === "string"
-    );
-  };
-
-  const callApi = async (path: string, body?: Record<string, unknown>) => {
-    const url = new URL(`/api/${path}`, window.location.origin);
-    const res = await fetch(url.toString(), {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: body ? JSON.stringify(body) : undefined,
-      cache: "no-store",
-    });
-    const text = await res.text();
-    let json: unknown;
-    try {
-      json = JSON.parse(text);
-    } catch {
-      json = { message: text };
-    }
-    if (!res.ok)
-      throw new Error(
-        isErrorResponse(json) ? json.message : `Error: ${res.status}`
-      );
-    return json;
-  };
-
   const handleSignIn = async () => {
     setLoading("in");
     setStatus("");
     try {
-      const data = await callApi("auth/sign-in", {
-        user_name: userName,
-        password,
-      });
-      setStatus(`Signed in: ${JSON.stringify(data)}`);
+      await login({ user_name: userName, password });
+      setStatus("Signed in");
     } catch (e) {
       setStatus((e as Error).message);
     } finally {
@@ -75,12 +43,8 @@ export function AuthCard() {
       if (!nickname.trim()) {
         throw new Error("Nickname is required for sign up");
       }
-      const data = await callApi("auth/sign-up", {
-        user_name: userName,
-        password,
-        nickname,
-      });
-      setStatus(`Signed up: ${JSON.stringify(data)}`);
+      await signup({ user_name: userName, password, nickname });
+      setStatus("Signed up");
     } catch (e) {
       setStatus((e as Error).message);
     } finally {
@@ -89,11 +53,7 @@ export function AuthCard() {
   };
 
   return (
-    <Box
-      maxW='480px'
-      padding='16px'
-      style={{ borderWidth: 1, borderStyle: "solid", borderRadius: 8 }}
-    >
+    <Box maxW='480px' padding='16px' className='rounded-lg border'>
       <VStack gap='16px' align='stretch'>
         <Heading size='lg'>デジタル備蓄庫</Heading>
         <Text color='gray.600'>
@@ -160,12 +120,10 @@ export function AuthCard() {
           )}
         </Stack>
         {status && (
-          <Box
-            padding='8px'
-            style={{ borderWidth: 1, borderStyle: "solid", borderRadius: 4 }}
-          >
+          <Box padding='8px' className='rounded border'>
             <Text
               fontSize='sm'
+              whiteSpace='pre-line'
               color={isNicknameRequiredError ? "red.500" : undefined}
             >
               {status}

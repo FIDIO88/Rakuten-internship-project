@@ -24,9 +24,28 @@
 bun install
 # Dockerコンテナ起動
 bun run infra
+# Drizzleのmigration（データベースのテーブル定義する作業）実行
+bun run generate
+bun run migrate
+# ダミーデータ投入
+bun run infra:data
+```
+
+### データベースを1度削除するとき（参考）
+
+```bash
 # Dockerコンテナとボリューム、Drizzleのmigrationを削除（クリーンアップ）
 bun run infra:delete
 ```
+
+### ダミーデータ
+
+10人のユーザーと備蓄品が登録されます。
+
+- ユーザー名: `test1` ～ `test10`
+- パスワード: `password123`
+- そのほかの値はランダムです
+- 画像はプレースホルダーと呼ばれる仮の画像のURLが登録されます
 
 ## 開発
 
