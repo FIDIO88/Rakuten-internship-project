@@ -12,6 +12,9 @@ export {
 // Input Components
 export { QuantityInput } from "./QuantityInput";
 
+// Layout Components
+export { PageHeader } from "./PageHeader";
+
 // Toast Utilities
 export {
   truncateProductName,
