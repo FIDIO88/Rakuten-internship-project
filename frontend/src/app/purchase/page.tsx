@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/SelectedItemsModal";
 import { useDisplayCategory } from "@/providers/DisplayCategoryProvider";
 import { useCart } from "@/providers/CartProvider";
-import { Box, Spinner, Text } from "@chakra-ui/react";
+import { Box, Spinner, Text, Heading } from "@chakra-ui/react";
 import { Toaster } from "@/components/ui/toaster";
 import { useEffect, useState, useMemo } from "react";
 
@@ -54,12 +54,26 @@ export default function Page() {
 
   return (
     <Box p={4}>
+      {/* ヘッダー */}
+      <Box textAlign='center' mb={8}>
+        <Heading size='xl' mb={4} color='gray.800'>
+          防災用品購入ページ
+        </Heading>
+        <Text color='gray.600' fontSize='lg'>
+          不足している備蓄用品を楽天市場で購入できます
+        </Text>
+      </Box>
+
       <PurchaseCategoryFilter />
+
+      {/* 仕切り線（全幅） */}
+      <Box height='1px' bg='gray.300' mb={6} />
+
       {categoryInitialized ? (
         <Box
           display='grid'
           gridTemplateColumns='1fr 360px'
-          gap={6}
+          gap={8}
           alignItems='start'
         >
           {/* 左側: 商品リスト */}
@@ -70,11 +84,12 @@ export default function Page() {
           {/* 右側: 固定サイドバー */}
           <Box
             position='sticky'
-            top='180px'
+            top='20px'
             display='flex'
             flexDirection='column'
             gap={4}
             height='fit-content'
+            mt='55px'
           >
             {/* 上部: 注文概要 */}
             <OrderSummary onShowSelectedItems={() => setIsListOpen(true)} />

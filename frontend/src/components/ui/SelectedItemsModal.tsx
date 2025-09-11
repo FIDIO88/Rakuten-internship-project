@@ -4,8 +4,9 @@ import React, { useState } from "react";
 import { Button, Text, HStack, Input } from "@chakra-ui/react";
 import { useCart } from "@/providers/CartProvider";
 import { addStockItem } from "@/utils/stock-api";
-import { toaster, Toaster } from "@/components/ui/toaster";
+import { Toaster } from "@/components/ui/toaster";
 import { useRouter } from "next/navigation";
+import { showPurchaseSuccessToast, showErrorToast } from "@/components/atoms";
 
 export type SelectedItem = {
   id: string;
@@ -54,10 +55,7 @@ export function SelectedItemsModal({
       (item) => item.cart_item_id === selectedItem.id
     );
     if (!cartItem) {
-      toaster.error({
-        title: "エラー",
-        description: "カートアイテムが見つかりません",
-      });
+      showErrorToast("エラー", "カートアイテムが見つかりません");
       return;
     }
 
@@ -72,14 +70,9 @@ export function SelectedItemsModal({
 
       if (result.success) {
         // 成功時のモーダル表示
-        toaster.success({
-          title: "楽天市場に移動中",
-          description: `「${selectedItem.name}」を在庫に追加しました！`,
-          action: {
-            label: "在庫管理へ",
-            onClick: () => router.push("/stock"),
-          },
-        });
+        showPurchaseSuccessToast(selectedItem.name, () =>
+          router.push("/stock")
+        );
 
         // カートから削除
         removeFromCart(selectedItem.id);
@@ -95,17 +88,11 @@ export function SelectedItemsModal({
           }
         }, 2000);
       } else {
-        toaster.error({
-          title: "購入失敗",
-          description: result.message || "購入に失敗しました",
-        });
+        showErrorToast("購入失敗", result.message || "購入に失敗しました");
       }
     } catch (error) {
       console.error("購入エラー:", error);
-      toaster.error({
-        title: "エラー",
-        description: "購入処理中にエラーが発生しました",
-      });
+      showErrorToast("エラー", "購入処理中にエラーが発生しました");
     } finally {
       setPurchasingItems((prev) => {
         const newSet = new Set(prev);
@@ -132,12 +119,14 @@ export function SelectedItemsModal({
     >
       <div
         style={{
-          width: "min(920px, 92vw)",
+          width: "min(1100px, 92vw)",
           maxHeight: "86vh",
           overflow: "auto",
           background: "#fff",
-          borderRadius: 10,
-          boxShadow: "0 10px 30px rgba(0,0,0,0.2)",
+          border: "1px solid #e5e7eb",
+          borderRadius: 8,
+          boxShadow:
+            "0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)",
         }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -186,7 +175,7 @@ export function SelectedItemsModal({
               <div
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "1fr 100px 100px 100px 100px 80px 80px",
+                  gridTemplateColumns: "1fr 100px 100px 100px 120px 120px 80px",
                   gap: 12,
                   fontWeight: 700,
                   color: "#374151",
@@ -217,7 +206,7 @@ export function SelectedItemsModal({
                     style={{
                       display: "grid",
                       gridTemplateColumns:
-                        "1fr 100px 100px 100px 100px 80px 80px",
+                        "1fr 100px 100px 100px 120px 120px 80px",
                       gap: 12,
                       alignItems: "center",
                       borderTop: "1px solid #f3f4f6",
@@ -309,6 +298,20 @@ export function SelectedItemsModal({
                           size='sm'
                           width='60px'
                           textAlign='right'
+                          border='1px solid #e5e7eb'
+                          borderRadius='6px'
+                          bg='#fff'
+                          _focus={{ borderColor: "gray.400", outline: "none" }}
+                          css={{
+                            "&::-webkit-outer-spin-button, &::-webkit-inner-spin-button":
+                              {
+                                WebkitAppearance: "none",
+                                margin: 0,
+                              },
+                            "&[type=number]": {
+                              MozAppearance: "textfield",
+                            },
+                          }}
                         />
                         <Text fontSize='sm'>{contentUnit}</Text>
                       </HStack>
@@ -325,6 +328,20 @@ export function SelectedItemsModal({
                         size='sm'
                         width='60px'
                         textAlign='right'
+                        border='1px solid #e5e7eb'
+                        borderRadius='6px'
+                        bg='#fff'
+                        _focus={{ borderColor: "gray.400", outline: "none" }}
+                        css={{
+                          "&::-webkit-outer-spin-button, &::-webkit-inner-spin-button":
+                            {
+                              WebkitAppearance: "none",
+                              margin: 0,
+                            },
+                          "&[type=number]": {
+                            MozAppearance: "textfield",
+                          },
+                        }}
                       />
                     </div>
                     <div style={{ textAlign: "right", fontWeight: 700 }}>
@@ -335,19 +352,46 @@ export function SelectedItemsModal({
                         onClick={() => handlePurchaseItem(it)}
                         disabled={purchasingItems.has(it.id)}
                         size='sm'
-                        colorPalette='blue'
-                        variant='solid'
+                        bg='rakuten.500'
+                        color='white'
+                        border='1px solid transparent'
+                        borderRadius='6px'
+                        fontSize='xs'
+                        px={2}
+                        minW='110px'
+                        _hover={{
+                          bg: "white",
+                          color: "rakuten.500",
+                          borderColor: "rakuten.500",
+                        }}
+                        _disabled={{
+                          bg: "gray.300",
+                          color: "gray.500",
+                          cursor: "not-allowed",
+                        }}
                         loading={purchasingItems.has(it.id)}
                       >
-                        {purchasingItems.has(it.id) ? "購入中..." : "購入"}
+                        {purchasingItems.has(it.id)
+                          ? "購入中..."
+                          : "楽天市場で購入"}
                       </Button>
                     </div>
                     <div style={{ display: "flex", justifyContent: "center" }}>
                       <Button
                         onClick={() => removeFromCart(it.id)}
                         size='sm'
-                        colorPalette='red'
-                        variant='outline'
+                        bg='white'
+                        color='rakuten.500'
+                        border='1px solid rakuten.500'
+                        borderRadius='6px'
+                        fontSize='xs'
+                        px={2}
+                        minW='60px'
+                        _hover={{
+                          bg: "rakuten.500",
+                          color: "white",
+                          borderColor: "rakuten.500",
+                        }}
                       >
                         削除
                       </Button>

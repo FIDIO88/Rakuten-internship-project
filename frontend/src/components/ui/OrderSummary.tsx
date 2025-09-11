@@ -23,6 +23,9 @@ export function OrderSummary({ onShowSelectedItems }: OrderSummaryProps) {
         borderRadius: 8,
         background: "#fff",
         padding: 16,
+        zIndex: 10,
+        boxShadow:
+          "0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)",
       }}
     >
       <h2 style={{ fontWeight: 800, marginBottom: 12 }}>注文概要</h2>
@@ -66,11 +69,25 @@ export function OrderSummary({ onShowSelectedItems }: OrderSummaryProps) {
               width: "100%",
               padding: "10px 12px",
               borderRadius: 6,
-              background: "#111827",
+              background: "#374151",
               color: "#fff",
-              border: "none",
+              border: "1px solid transparent",
               fontWeight: 700,
               cursor: "pointer",
+              transition: "all 0.2s ease",
+              boxSizing: "border-box",
+            }}
+            onMouseEnter={(e) => {
+              const target = e.target as HTMLButtonElement;
+              target.style.background = "#fff";
+              target.style.color = "#374151";
+              target.style.borderColor = "#374151";
+            }}
+            onMouseLeave={(e) => {
+              const target = e.target as HTMLButtonElement;
+              target.style.background = "#374151";
+              target.style.color = "#fff";
+              target.style.borderColor = "transparent";
             }}
             onClick={onShowSelectedItems}
           >

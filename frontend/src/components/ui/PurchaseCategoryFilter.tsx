@@ -105,17 +105,35 @@ export function PurchaseCategoryFilter() {
 
   if (!isInitialized) {
     return (
-      <Box>
-        <Heading size='md'>カテゴリー</Heading>
-        <Text>読み込み中...</Text>
+      <Box
+        border='1px solid #e5e7eb'
+        borderRadius='8px'
+        bg='#fff'
+        p={4}
+        mb={4}
+        boxShadow='0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)'
+      >
+        <Heading size='md' fontWeight='700' mb={3}>
+          カテゴリー
+        </Heading>
+        <Text color='gray.600'>読み込み中...</Text>
       </Box>
     );
   }
 
   return (
-    <Box>
-      <Heading size='md'>カテゴリー</Heading>
-      <Box display='flex' flexWrap='wrap' gap={3} py={2}>
+    <Box
+      border='1px solid #e5e7eb'
+      borderRadius='8px'
+      bg='#fff'
+      p={4}
+      mb={4}
+      boxShadow='0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)'
+    >
+      <Heading size='md' fontWeight='700' mb={3}>
+        カテゴリー
+      </Heading>
+      <Box display='flex' flexWrap='wrap' gap={2}>
         {items.map((c) => {
           const isActive = selected === c.key;
           return (
@@ -123,25 +141,26 @@ export function PurchaseCategoryFilter() {
               key={c.key}
               size='sm'
               justifyContent='center'
-              variant={isActive ? "solid" : "outline"}
-              bg={isActive ? "black" : undefined}
-              color={isActive ? "white" : "gray.800"}
-              borderColor={isActive ? "black" : "gray.400"}
+              variant='outline'
+              bg={isActive ? "gray.800" : "white"}
+              color={isActive ? "white" : "gray.700"}
+              borderColor={isActive ? "gray.800" : "#e5e7eb"}
               px={4}
               py={2}
               h='auto'
               minH='36px'
-              minW='120px'
+              minW='100px'
               whiteSpace='nowrap'
               textAlign='center'
               flexShrink={0}
+              fontWeight='medium'
               _hover={
                 isActive
-                  ? { bg: "black", opacity: 0.9 }
+                  ? { bg: "gray.700", borderColor: "gray.700" }
                   : {
-                      bg: "gray.100",
-                      borderColor: "gray.500",
-                      color: "gray.900",
+                      bg: "gray.800",
+                      color: "white",
+                      borderColor: "gray.800",
                     }
               }
               onClick={() => {

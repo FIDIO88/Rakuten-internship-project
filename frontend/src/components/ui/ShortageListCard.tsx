@@ -12,7 +12,6 @@ import {
 } from "@chakra-ui/react";
 import { FiAlertTriangle } from "react-icons/fi";
 import { CategoryLabels, type Category } from "@team5/params";
-import { useDisplayCategory } from "@providers/DisplayCategoryProvider";
 import { useShortageData } from "@providers/ShortageDataProvider";
 import { useCart } from "@/providers/CartProvider";
 
@@ -36,7 +35,6 @@ const categoryEmoji: Partial<Record<Category, string>> = {
 };
 
 export function ShortageListCard() {
-  const { displayCategory } = useDisplayCategory();
   const { shortageItems, isLoading, error } = useShortageData();
   const { cartItems } = useCart();
 
@@ -58,12 +56,9 @@ export function ShortageListCard() {
     return contentMap;
   }, [cartItems]);
 
-  // 表示カテゴリーに基づいてフィルタリングし、カートの内容を考慮して不足量を調整
+  // カートの内容を考慮して不足量を調整（全カテゴリーを対象）
   const filteredShortageItems = useMemo(() => {
-    if (!displayCategory || displayCategory.length === 0) return [];
-
     return shortageItems
-      .filter((item) => displayCategory.includes(item.category))
       .map((item) => {
         const cartContent = cartContentByCategory[item.category] || 0;
         const adjustedShortage = Math.max(0, item.shortageAmount - cartContent);
@@ -76,30 +71,31 @@ export function ShortageListCard() {
         };
       })
       .filter((item) => item.shortageAmount > 0); // 不足が0以下の場合は除外
-  }, [shortageItems, displayCategory, cartContentByCategory]);
+  }, [shortageItems, cartContentByCategory]);
 
   // データが準備できていない場合は何も表示しない
-  if (isLoading || !displayCategory || displayCategory.length === 0) {
+  if (isLoading) {
     return null;
   }
 
   if (error) {
     return (
       <Box
-        borderWidth='1px'
-        borderRadius='xl'
-        bg='white'
-        shadow='lg'
+        border='1px solid #e5e7eb'
+        borderRadius='8px'
+        bg='#fff'
         p={4}
         w='100%'
+        zIndex={5}
+        boxShadow='0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)'
       >
         <HStack mb={3} gap={2} align='center'>
-          <Icon as={FiAlertTriangle} color='red.500' />
+          <Icon as={FiAlertTriangle} color='rakuten.500' />
           <Heading as='div' size='md' fontWeight='700'>
             エラー
           </Heading>
         </HStack>
-        <Text color='red.600'>{error}</Text>
+        <Text color='rakuten.500'>{error}</Text>
       </Box>
     );
   }
@@ -110,12 +106,13 @@ export function ShortageListCard() {
 
     return (
       <Box
-        borderWidth='1px'
-        borderRadius='xl'
-        bg='white'
-        shadow='lg'
+        border='1px solid #e5e7eb'
+        borderRadius='8px'
+        bg='#fff'
         p={4}
         w='100%'
+        zIndex={5}
+        boxShadow='0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)'
       >
         <HStack mb={3} gap={2} align='center'>
           <Icon as={FiAlertTriangle} color='green.500' />
@@ -134,63 +131,109 @@ export function ShortageListCard() {
 
   return (
     <Box
-      borderWidth='1px'
-      borderRadius='xl'
-      bg='white'
-      shadow='lg'
-      p={4}
+      border='1px solid #e5e7eb'
+      borderRadius='8px'
+      bg='#fff'
       w='100%'
+      zIndex={5}
+      boxShadow='0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)'
+      maxH='500px'
+      display='flex'
+      flexDirection='column'
     >
-      <HStack mb={3} gap={2} align='center'>
-        <Icon as={FiAlertTriangle} color='yellow.500' />
-        <Heading as='div' size='md' fontWeight='700'>
-          不足
-        </Heading>
-      </HStack>
-      <VStack align='stretch' gap={3}>
-        {filteredShortageItems.map((item, idx) => (
-          <Box key={`${item.category}-${idx}`}>
-            <HStack justify='space-between' gap={3}>
-              <HStack gap={2} minW={0}>
-                <Text aria-hidden='true'>
-                  {categoryEmoji[item.category] ?? "📦"}
-                </Text>
-                <Box minW={0}>
-                  <Text truncate>{CategoryLabels[item.category]}</Text>
+      {/* 固定ヘッダー */}
+      <Box p={4} pb={2}>
+        <HStack mb={3} gap={2} align='center'>
+          <Icon as={FiAlertTriangle} color='yellow.500' />
+          <Heading as='div' size='md' fontWeight='700'>
+            不足
+          </Heading>
+        </HStack>
+        {/* ディバイダー */}
+        <Box height='1px' bg='gray.200' />
+      </Box>
+
+      {/* スクロール可能なコンテンツ */}
+      <Box
+        flex={1}
+        overflowY='auto'
+        px={4}
+        pb={4}
+        css={{
+          "&::-webkit-scrollbar": {
+            width: "6px",
+          },
+          "&::-webkit-scrollbar-track": {
+            background: "#f1f1f1",
+            borderRadius: "3px",
+          },
+          "&::-webkit-scrollbar-thumb": {
+            background: "#c1c1c1",
+            borderRadius: "3px",
+          },
+          "&::-webkit-scrollbar-thumb:hover": {
+            background: "#a1a1a1",
+          },
+        }}
+      >
+        <VStack align='stretch' gap={3} pt={2}>
+          {filteredShortageItems.map((item, idx) => (
+            <Box key={`${item.category}-${idx}`}>
+              <HStack justify='space-between' gap={3}>
+                <HStack gap={2} minW={0}>
+                  <Text aria-hidden='true'>
+                    {categoryEmoji[item.category] ?? "📦"}
+                  </Text>
+                  <Box minW={0}>
+                    <Text truncate>{CategoryLabels[item.category]}</Text>
+                    {item.cartContent > 0 && (
+                      <Text fontSize='xs' color='blue.600'>
+                        カート内: {item.cartContent}
+                        {item.unit}
+                      </Text>
+                    )}
+                  </Box>
+                </HStack>
+                <Box
+                  textAlign='center'
+                  display='flex'
+                  flexDirection='column'
+                  alignItems='center'
+                >
+                  <Badge
+                    bg='rakuten.500'
+                    color='white'
+                    px={3}
+                    py={1}
+                    rounded='full'
+                    fontWeight='700'
+                    minW='80px'
+                    textAlign='center'
+                    display='inline-block'
+                  >
+                    {item.shortageAmount}
+                    {item.unit}
+                  </Badge>
                   {item.cartContent > 0 && (
-                    <Text fontSize='xs' color='blue.600'>
-                      カート内: {item.cartContent}
+                    <Text
+                      fontSize='xs'
+                      color='gray.500'
+                      mt={1}
+                      textAlign='center'
+                    >
+                      元: {item.originalShortage}
                       {item.unit}
                     </Text>
                   )}
                 </Box>
               </HStack>
-              <Box textAlign='right'>
-                <Badge
-                  bg='red.500'
-                  color='white'
-                  px={3}
-                  py={1}
-                  rounded='full'
-                  fontWeight='700'
-                >
-                  {item.shortageAmount}
-                  {item.unit}
-                </Badge>
-                {item.cartContent > 0 && (
-                  <Text fontSize='xs' color='gray.500' mt={1}>
-                    元: {item.originalShortage}
-                    {item.unit}
-                  </Text>
-                )}
-              </Box>
-            </HStack>
-            {idx < filteredShortageItems.length - 1 && (
-              <Box h='1px' bg='gray.100' mt={3} />
-            )}
-          </Box>
-        ))}
-      </VStack>
+              {idx < filteredShortageItems.length - 1 && (
+                <Box h='1px' bg='gray.100' mt={3} />
+              )}
+            </Box>
+          ))}
+        </VStack>
+      </Box>
     </Box>
   );
 }
