@@ -131,26 +131,53 @@ export function StockCategoryFilter({
 
   if (!isInitialized) {
     return (
-      <Box>
-        <Heading size='md'>{title}</Heading>
-        <Text>読み込み中...</Text>
+      <Box
+        border='1px solid #e5e7eb'
+        borderRadius='8px'
+        bg='#fff'
+        p={4}
+        mb={4}
+        boxShadow='0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)'
+      >
+        <Heading size='md' fontWeight='700' mb={3}>
+          {title}
+        </Heading>
+        <Text color='gray.600'>読み込み中...</Text>
       </Box>
     );
   }
 
   if (items.length <= 1) {
     return (
-      <Box>
-        <Heading size='md'>{title}</Heading>
+      <Box
+        border='1px solid #e5e7eb'
+        borderRadius='8px'
+        bg='#fff'
+        p={4}
+        mb={4}
+        boxShadow='0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)'
+      >
+        <Heading size='md' fontWeight='700' mb={3}>
+          {title}
+        </Heading>
         <Text color='gray.500'>在庫がありません</Text>
       </Box>
     );
   }
 
   return (
-    <Box>
-      <Heading size='md'>{title}</Heading>
-      <Box display='flex' flexWrap='wrap' gap={3} py={2}>
+    <Box
+      border='1px solid #e5e7eb'
+      borderRadius='8px'
+      bg='#fff'
+      p={4}
+      mb={4}
+      boxShadow='0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)'
+    >
+      <Heading size='md' fontWeight='700' mb={3}>
+        {title}
+      </Heading>
+      <Box display='flex' flexWrap='wrap' gap={2}>
         {items.map((c) => {
           const isActive = selected === c.key;
           return (
@@ -158,25 +185,26 @@ export function StockCategoryFilter({
               key={c.key}
               size='sm'
               justifyContent='center'
-              variant={isActive ? "solid" : "outline"}
-              bg={isActive ? "black" : undefined}
-              color={isActive ? "white" : "gray.800"}
-              borderColor={isActive ? "black" : "gray.400"}
+              variant='outline'
+              bg={isActive ? "gray.800" : "white"}
+              color={isActive ? "white" : "gray.700"}
+              borderColor={isActive ? "gray.800" : "#e5e7eb"}
               px={4}
               py={2}
               h='auto'
               minH='36px'
-              minW='120px'
+              minW='100px'
               whiteSpace='nowrap'
               textAlign='center'
               flexShrink={0}
+              fontWeight='medium'
               _hover={
                 isActive
-                  ? { bg: "black", opacity: 0.9 }
+                  ? { bg: "gray.700", borderColor: "gray.700" }
                   : {
-                      bg: "gray.100",
-                      borderColor: "gray.500",
-                      color: "gray.900",
+                      bg: "gray.800",
+                      color: "white",
+                      borderColor: "gray.800",
                     }
               }
               onClick={() => {
