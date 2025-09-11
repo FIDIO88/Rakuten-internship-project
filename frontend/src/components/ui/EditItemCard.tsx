@@ -95,8 +95,6 @@ export const EditItemCard: React.FC<Props> = ({
     if (!category) e.category = "カテゴリーを選択してください";
     if (quantity === null || Number.isNaN(quantity))
       e.quantity = "数量を入力してください";
-    if (!expiration) e.expiration = "消費期限を入力してください";
-    if (!location.trim()) e.location = "保管場所を入力してください";
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -108,8 +106,8 @@ export const EditItemCard: React.FC<Props> = ({
     const nameVal = name.trim();
     const categoryVal = category;
     const quantityVal = quantity === null ? null : quantity;
-    const expirationVal = expiration;
-    const locationVal = location.trim();
+    const expirationVal = expiration; // 任意
+    const locationVal = location.trim(); // 任意
     const memoVal = memo ? memo : "";
 
     const data = {
