@@ -1,0 +1,83 @@
+"use client";
+
+import React from "react";
+import { useCart } from "@/providers/CartProvider";
+
+interface OrderSummaryProps {
+  onShowSelectedItems: () => void;
+}
+
+export function OrderSummary({ onShowSelectedItems }: OrderSummaryProps) {
+  const { getTotalPrice, getTotalItems } = useCart();
+
+  const itemsSubtotal = getTotalPrice();
+  const grandTotal = itemsSubtotal; // 現在は配送料なし
+  const totalItems = getTotalItems();
+
+  return (
+    <div
+      style={{
+        position: "sticky",
+        top: 24,
+        border: "1px solid #e5e7eb",
+        borderRadius: 8,
+        background: "#fff",
+        padding: 16,
+      }}
+    >
+      <h2 style={{ fontWeight: 800, marginBottom: 12 }}>注文概要</h2>
+
+      {totalItems === 0 ? (
+        <div
+          style={{ textAlign: "center", padding: "20px 0", color: "#6b7280" }}
+        >
+          <p>カートに商品がありません</p>
+          <p style={{ fontSize: 14, marginTop: 8 }}>
+            商品をカートに追加してください
+          </p>
+        </div>
+      ) : (
+        <>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              marginBottom: 8,
+            }}
+          >
+            <span>商品合計 ({totalItems}点)</span>
+            <span>¥{itemsSubtotal.toLocaleString()}</span>
+          </div>
+          <div style={{ height: 1, background: "#e5e7eb", margin: "12px 0" }} />
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              fontWeight: 800,
+              fontSize: 18,
+              marginBottom: 16,
+            }}
+          >
+            <span>支払い金額</span>
+            <span>¥{grandTotal.toLocaleString()}</span>
+          </div>
+          <button
+            style={{
+              width: "100%",
+              padding: "10px 12px",
+              borderRadius: 6,
+              background: "#111827",
+              color: "#fff",
+              border: "none",
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
+            onClick={onShowSelectedItems}
+          >
+            選択商品一覧を表示 ({totalItems}点)
+          </button>
+        </>
+      )}
+    </div>
+  );
+}

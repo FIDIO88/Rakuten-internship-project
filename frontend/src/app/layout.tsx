@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 
 import { ThemeProvider, Theme } from "@providers/ThemeProvider";
 import { AuthProvider } from "@/providers/AuthProvider";
+import { CartProvider } from "@/providers/CartProvider";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { CheckClientThemeScript } from "@components/layout/CheckClientThemeScript";
 import { clsx } from "clsx";
@@ -44,9 +45,11 @@ export default async function RootLayout({
           shouldSetCookie={shouldSetThemeCookie}
         >
           <AuthProvider>
-            <AuthModal />
-            <TopHeader />
-            {children}
+            <CartProvider>
+              <AuthModal />
+              <TopHeader />
+              {children}
+            </CartProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>

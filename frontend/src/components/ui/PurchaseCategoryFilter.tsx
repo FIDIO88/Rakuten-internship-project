@@ -11,7 +11,7 @@ import type { FamilyCounts } from "@/utils/calc-required-stock";
 
 export type CategoryFilterValue = "all" | Category;
 
-export function CategoryFilter() {
+export function PurchaseCategoryFilter() {
   const [selected, setSelected] = useState<CategoryFilterValue>("all");
   const { setDisplayCategory } = useDisplayCategory();
   const { items: stockItems } = useStock();
@@ -167,4 +167,4 @@ export function CategoryFilter() {
   );
 }
 
-export default CategoryFilter;
+export default PurchaseCategoryFilter;

@@ -1,15 +1,36 @@
 "use client";
-import { CategoryFilter } from "@ui/CategoryFilter";
+import { PurchaseCategoryFilter } from "@ui/PurchaseCategoryFilter";
 import { ShortageListCard } from "@ui/ShortageListCard";
 import { CategoryProductList } from "@/components/layout/CategoryProductList";
+import { OrderSummary } from "@/components/ui/OrderSummary";
+import {
+  SelectedItemsModal,
+  type SelectedItem,
+} from "@/components/ui/SelectedItemsModal";
 import { useDisplayCategory } from "@/providers/DisplayCategoryProvider";
+import { useCart } from "@/providers/CartProvider";
 import { Box, Spinner, Text } from "@chakra-ui/react";
-import { useEffect, useState } from "react";
+import { Toaster } from "@/components/ui/toaster";
+import { useEffect, useState, useMemo } from "react";
 
 export default function Page() {
   const { displayCategory } = useDisplayCategory();
+  const { cartItems } = useCart();
   const [categoryInitialized, setCategoryInitialized] = useState(false);
   const [categoryFilterMounted, setCategoryFilterMounted] = useState(false);
+  const [isListOpen, setIsListOpen] = useState(false); // 選択商品一覧モーダル用
+
+  // カートアイテムをSelectedItem形式に変換
+  const selectedItems = useMemo((): SelectedItem[] => {
+    return cartItems.map((item) => ({
+      id: item.cart_item_id,
+      name: item.item_name,
+      imageUrl: item.image_url,
+      quantity: item.quantity,
+      unit: item.content_unit,
+      pricePerUnit: item.price_per_unit,
+    }));
+  }, [cartItems]);
 
   // CategoryFilterのマウント確認
   useEffect(() => {
@@ -33,16 +54,51 @@ export default function Page() {
 
   return (
     <Box p={4}>
-      <CategoryFilter />
-      <ShortageListCard />
+      <PurchaseCategoryFilter />
       {categoryInitialized ? (
-        <CategoryProductList />
+        <Box
+          display='grid'
+          gridTemplateColumns='1fr 360px'
+          gap={6}
+          alignItems='start'
+        >
+          {/* 左側: 商品リスト */}
+          <Box>
+            <CategoryProductList />
+          </Box>
+
+          {/* 右側: 固定サイドバー */}
+          <Box
+            position='sticky'
+            top='180px'
+            display='flex'
+            flexDirection='column'
+            gap={4}
+            height='fit-content'
+          >
+            {/* 上部: 注文概要 */}
+            <OrderSummary onShowSelectedItems={() => setIsListOpen(true)} />
+
+            {/* 下部: 不足品カード */}
+            <ShortageListCard />
+          </Box>
+        </Box>
       ) : (
         <Box display='flex' justifyContent='center' p={8}>
           <Spinner size='lg' />
           <Text ml={4}>カテゴリー初期化中...</Text>
         </Box>
       )}
+
+      {/* Modal: 選択商品一覧 */}
+      {isListOpen && (
+        <SelectedItemsModal
+          open
+          onClose={() => setIsListOpen(false)}
+          items={selectedItems}
+        />
+      )}
+      <Toaster />
     </Box>
   );
 }

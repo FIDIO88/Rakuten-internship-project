@@ -14,6 +14,7 @@ import { FiAlertTriangle } from "react-icons/fi";
 import { CategoryLabels, type Category } from "@team5/params";
 import { useDisplayCategory } from "@providers/DisplayCategoryProvider";
 import { useShortageData } from "@providers/ShortageDataProvider";
+import { useCart } from "@/providers/CartProvider";
 
 const categoryEmoji: Partial<Record<Category, string>> = {
   Water: "💧",
@@ -37,15 +38,45 @@ const categoryEmoji: Partial<Record<Category, string>> = {
 export function ShortageListCard() {
   const { displayCategory } = useDisplayCategory();
   const { shortageItems, isLoading, error } = useShortageData();
+  const { cartItems } = useCart();
 
-  // 表示カテゴリーに基づいてフィルタリング
+  // カートの内容量をカテゴリ別に集計
+  const cartContentByCategory = useMemo(() => {
+    const contentMap: Record<Category, number> = {} as Record<Category, number>;
+
+    cartItems.forEach((item) => {
+      const category = item.category_name;
+      const totalContent = item.content_amount * item.quantity;
+
+      if (contentMap[category]) {
+        contentMap[category] += totalContent;
+      } else {
+        contentMap[category] = totalContent;
+      }
+    });
+
+    return contentMap;
+  }, [cartItems]);
+
+  // 表示カテゴリーに基づいてフィルタリングし、カートの内容を考慮して不足量を調整
   const filteredShortageItems = useMemo(() => {
     if (!displayCategory || displayCategory.length === 0) return [];
 
-    return shortageItems.filter((item) =>
-      displayCategory.includes(item.category)
-    );
-  }, [shortageItems, displayCategory]);
+    return shortageItems
+      .filter((item) => displayCategory.includes(item.category))
+      .map((item) => {
+        const cartContent = cartContentByCategory[item.category] || 0;
+        const adjustedShortage = Math.max(0, item.shortageAmount - cartContent);
+
+        return {
+          ...item,
+          shortageAmount: adjustedShortage,
+          originalShortage: item.shortageAmount,
+          cartContent: cartContent,
+        };
+      })
+      .filter((item) => item.shortageAmount > 0); // 不足が0以下の場合は除外
+  }, [shortageItems, displayCategory, cartContentByCategory]);
 
   // データが準備できていない場合は何も表示しない
   if (isLoading || !displayCategory || displayCategory.length === 0) {
@@ -55,16 +86,12 @@ export function ShortageListCard() {
   if (error) {
     return (
       <Box
-        position='fixed'
-        top='170px'
-        right='10px'
-        zIndex={1000}
         borderWidth='1px'
         borderRadius='xl'
         bg='white'
         shadow='lg'
         p={4}
-        w='300px'
+        w='100%'
       >
         <HStack mb={3} gap={2} align='center'>
           <Icon as={FiAlertTriangle} color='red.500' />
@@ -78,18 +105,17 @@ export function ShortageListCard() {
   }
 
   if (filteredShortageItems.length === 0) {
+    // カートに商品があるかどうかで判定
+    const hasCartItems = Object.keys(cartContentByCategory).length > 0;
+
     return (
       <Box
-        position='fixed'
-        top='170px'
-        right='10px'
-        zIndex={1000}
         borderWidth='1px'
         borderRadius='xl'
         bg='white'
         shadow='lg'
         p={4}
-        w='300px'
+        w='100%'
       >
         <HStack mb={3} gap={2} align='center'>
           <Icon as={FiAlertTriangle} color='green.500' />
@@ -97,23 +123,23 @@ export function ShortageListCard() {
             不足
           </Heading>
         </HStack>
-        <Text color='green.600'>選択されたカテゴリーに不足はありません</Text>
+        <Text color='green.600'>
+          {hasCartItems
+            ? "カートの商品により不足が解消されました！"
+            : "選択されたカテゴリーに不足はありません"}
+        </Text>
       </Box>
     );
   }
 
   return (
     <Box
-      position='fixed'
-      top='170px'
-      right='10px'
-      zIndex={1000}
       borderWidth='1px'
       borderRadius='xl'
       bg='white'
       shadow='lg'
       p={4}
-      w='300px'
+      w='100%'
     >
       <HStack mb={3} gap={2} align='center'>
         <Icon as={FiAlertTriangle} color='yellow.500' />
@@ -129,19 +155,35 @@ export function ShortageListCard() {
                 <Text aria-hidden='true'>
                   {categoryEmoji[item.category] ?? "📦"}
                 </Text>
-                <Text truncate>{CategoryLabels[item.category]}</Text>
+                <Box minW={0}>
+                  <Text truncate>{CategoryLabels[item.category]}</Text>
+                  {item.cartContent > 0 && (
+                    <Text fontSize='xs' color='blue.600'>
+                      カート内: {item.cartContent}
+                      {item.unit}
+                    </Text>
+                  )}
+                </Box>
               </HStack>
-              <Badge
-                bg='red.500'
-                color='white'
-                px={3}
-                py={1}
-                rounded='full'
-                fontWeight='700'
-              >
-                {item.shortageAmount}
-                {item.unit}
-              </Badge>
+              <Box textAlign='right'>
+                <Badge
+                  bg='red.500'
+                  color='white'
+                  px={3}
+                  py={1}
+                  rounded='full'
+                  fontWeight='700'
+                >
+                  {item.shortageAmount}
+                  {item.unit}
+                </Badge>
+                {item.cartContent > 0 && (
+                  <Text fontSize='xs' color='gray.500' mt={1}>
+                    元: {item.originalShortage}
+                    {item.unit}
+                  </Text>
+                )}
+              </Box>
             </HStack>
             {idx < filteredShortageItems.length - 1 && (
               <Box h='1px' bg='gray.100' mt={3} />
