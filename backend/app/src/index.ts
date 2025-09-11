@@ -10,9 +10,12 @@ import { app as v1Router } from "@routes/v1/index";
 import { openAPIRouteHandler } from "hono-openapi";
 import { StatusCode } from "~/utils/StatusCode";
 import { Scalar } from "@scalar/hono-api-reference";
+import { validateRakutenConfig } from "~/utils/get-env";
 
-if (!process.env.RAKUTEN_APP_ID) {
-  console.error("ERROR:RAKUTEN_APP_ID is not set in environment variables!!");
+try {
+  validateRakutenConfig();
+} catch (error) {
+  console.error("ERROR: Rakuten configuration failed:", error);
   process.exit(1);
 }
 // Valibot のメッセージ言語を日本語に固定

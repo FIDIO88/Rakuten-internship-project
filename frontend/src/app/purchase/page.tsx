@@ -1,44 +1,48 @@
 "use client";
 import { CategoryFilter } from "@ui/CategoryFilter";
 import { ShortageListCard } from "@ui/ShortageListCard";
-import { useDisplayCategory } from "@providers/DisplayCategoryProvider";
-import MarketCard from "@/components/ui/MarketCard";
-import products from "@/app/purchase/sampleProducts.json";
-import { Box } from "@chakra-ui/react";
-import type { Category } from "../../../../params/category";
+import { CategoryProductList } from "@/components/layout/CategoryProductList";
+import { useDisplayCategory } from "@/providers/DisplayCategoryProvider";
+import { Box, Spinner, Text } from "@chakra-ui/react";
+import { useEffect, useState } from "react";
 
 export default function Page() {
   const { displayCategory } = useDisplayCategory();
-  console.log("Purchase Page render, displayCategory:", displayCategory);
+  const [categoryInitialized, setCategoryInitialized] = useState(false);
+  const [categoryFilterMounted, setCategoryFilterMounted] = useState(false);
 
-  type P = (typeof products)[number];
+  // CategoryFilterのマウント確認
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setCategoryFilterMounted(true);
+    }, 100);
 
-  // カテゴリごとにグルーピング
-  const grouped = (products as P[]).reduce<Record<string, P[]>>((acc, p) => {
-    const cat = p.category ?? "Unknown";
-    if (!acc[cat]) acc[cat] = [];
-    acc[cat].push(p);
-    return acc;
-  }, {});
+    return () => clearTimeout(timer);
+  }, []);
 
-  // Object.keys の結果を Category[] として扱う（JSON の値が Category に準拠している前提）
-  const allCategories = Object.keys(grouped) as Category[]; // ソートしない（順序維持）
-  const filteredCategories =
-    Array.isArray(displayCategory) && displayCategory.length > 0
-      ? allCategories.filter((c) => displayCategory.includes(c))
-      : allCategories;
+  // カテゴリーの初期化確認（CategoryFilterマウント後）
+  useEffect(() => {
+    if (!categoryFilterMounted) return;
+
+    const timer = setTimeout(() => {
+      setCategoryInitialized(true);
+    }, 300); // CategoryFilterが完全に初期化され、状態が安定するまで待機
+
+    return () => clearTimeout(timer);
+  }, [categoryFilterMounted, displayCategory]);
 
   return (
     <Box p={4}>
       <CategoryFilter />
       <ShortageListCard />
-      {filteredCategories.map((cat) => (
-        <Box key={cat} mb={8}>
-          {grouped[cat].map((p) => (
-            <MarketCard mt={4} key={p.id} product={p} />
-          ))}
+      {categoryInitialized ? (
+        <CategoryProductList />
+      ) : (
+        <Box display='flex' justifyContent='center' p={8}>
+          <Spinner size='lg' />
+          <Text ml={4}>カテゴリー初期化中...</Text>
         </Box>
-      ))}
+      )}
     </Box>
   );
 }
