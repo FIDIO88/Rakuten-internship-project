@@ -11,6 +11,10 @@ export {
 
 // Input Components
 export { QuantityInput } from "./QuantityInput";
+export { NumberField } from "./NumberField";
+
+// Layout Components
+export { PageHeader } from "./PageHeader";
 
 // Toast Utilities
 export {

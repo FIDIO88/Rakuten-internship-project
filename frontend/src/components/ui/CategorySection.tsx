@@ -47,7 +47,7 @@ export const CategorySection = ({
   const sectionContent = (
     <Box w='full'>
       {/* 分类标题 */}
-      <Box mb={4}>
+      <Box mb={3}>
         <Heading size='lg' mb={2} display='flex' alignItems='center' gap={3}>
           <Text fontSize='2xl' aria-hidden='true'>
             {icon}
