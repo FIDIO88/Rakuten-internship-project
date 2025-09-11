@@ -11,12 +11,7 @@ import {
   Input,
 } from "@chakra-ui/react";
 
-import {
-  Categories,
-  CategoryLabels,
-  get,
-  type Category,
-} from "../../../../params/category";
+import { Categories, get, type Category } from "../../../../params/category";
 
 type Product = {
   name: string;
@@ -79,17 +74,26 @@ function CardContent(props: BoxProps) {
 }
 
 /** 軽量タグ表示（Chakra の Tag が利用できない環境向け） */
-function ProductTag({ children }: { children: React.ReactNode }) {
+function ProductTag({
+  children,
+  isPurchased = false,
+}: {
+  children: React.ReactNode;
+  isPurchased?: boolean;
+}) {
   return (
     <Box
       as='span'
       px={2}
       py='2px'
-      bg='gray.100'
-      color='gray.800'
+      bg={isPurchased ? "green.500" : "gray.100"}
+      color={isPurchased ? "white" : "gray.800"}
       borderRadius='md'
       fontSize='xs'
       lineHeight='1'
+      fontWeight={isPurchased ? "bold" : "normal"}
+      border={isPurchased ? "1px solid" : "none"}
+      borderColor={isPurchased ? "green.600" : "transparent"}
     >
       {children}
     </Box>
@@ -178,9 +182,8 @@ export default function MarketCard({
                 </Text>
               </Box>
 
-              {/* タグ と カテゴリ（カテゴリがあれば先に表示） */}
-              {(product.category ||
-                (product.tags && product.tags.length > 0)) && (
+              {/* タグ表示（カテゴリータグは除去） */}
+              {product.tags && product.tags.length > 0 && (
                 <Box
                   mt={2}
                   display='flex'
@@ -188,17 +191,16 @@ export default function MarketCard({
                   gap={2}
                   alignItems='center'
                 >
-                  {product.category && (
-                    <ProductTag key='__category'>
-                      {CategoryLabels[product.category as Category] ??
-                        product.category}
+                  {product.tags.slice(0, 6).map((t) => (
+                    <ProductTag
+                      key={t}
+                      isPurchased={
+                        t.includes("過去に購入") || t.includes("購入済み")
+                      }
+                    >
+                      {t}
                     </ProductTag>
-                  )}
-
-                  {product.tags &&
-                    product.tags
-                      .slice(0, 6)
-                      .map((t) => <ProductTag key={t}>{t}</ProductTag>)}
+                  ))}
                 </Box>
               )}
 
