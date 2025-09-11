@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/SelectedItemsModal";
 import { useDisplayCategory } from "@/providers/DisplayCategoryProvider";
 import { useCart } from "@/providers/CartProvider";
-import { Box, Spinner, Text } from "@chakra-ui/react";
+import { Box, Spinner, Text, Heading } from "@chakra-ui/react";
 import { Toaster } from "@/components/ui/toaster";
 import { useEffect, useState, useMemo } from "react";
 
@@ -54,6 +54,16 @@ export default function Page() {
 
   return (
     <Box p={4}>
+      {/* ヘッダー */}
+      <Box textAlign='center' mb={8}>
+        <Heading size='xl' mb={4} color='gray.800'>
+          防災用品購入ページ
+        </Heading>
+        <Text color='gray.600' fontSize='lg'>
+          不足している備蓄用品を楽天市場で購入できます
+        </Text>
+      </Box>
+
       <PurchaseCategoryFilter />
       {categoryInitialized ? (
         <Box

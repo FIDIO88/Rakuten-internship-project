@@ -20,6 +20,7 @@ import {
   FiMinus,
 } from "react-icons/fi";
 import { FaStar, FaStore } from "react-icons/fa";
+import { toaster } from "@/components/ui/toaster";
 
 import { Categories, get, type Category } from "../../../../params/category";
 import { useCart } from "@/providers/CartProvider";
@@ -226,6 +227,17 @@ export default function MarketCard({
       content_amount: contentAmount,
       content_unit: categoryInfo.unit,
       price_per_unit: product.price,
+    });
+
+    // カート追加の成功通知
+    const shortName =
+      product.name.length > 20
+        ? product.name.substring(0, 20) + "..."
+        : product.name;
+
+    toaster.success({
+      title: "カートに追加しました",
+      description: `「${shortName}」`,
     });
   };
 

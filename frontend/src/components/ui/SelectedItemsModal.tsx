@@ -71,10 +71,16 @@ export function SelectedItemsModal({
       const result = await addStockItem(stockData);
 
       if (result.success) {
+        // 商品名を短く表示
+        const shortName =
+          selectedItem.name.length > 20
+            ? selectedItem.name.substring(0, 20) + "..."
+            : selectedItem.name;
+
         // 成功時のモーダル表示
         toaster.success({
           title: "楽天市場に移動中",
-          description: `「${selectedItem.name}」を在庫に追加しました！`,
+          description: `「${shortName}」を在庫に追加しました！`,
           action: {
             label: "在庫管理へ",
             onClick: () => router.push("/stock"),
