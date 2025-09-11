@@ -1,6 +1,6 @@
 "use client";
 import { Box, Spinner, Text } from "@chakra-ui/react";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import MarketCard from "@/components/ui/MarketCard";
 import { useDisplayCategory } from "@/providers/DisplayCategoryProvider";
 import { useAuth } from "@/providers/AuthProvider";
@@ -36,6 +36,26 @@ type CategoryLoadState = {
   products: MarketCardProduct[];
 };
 
+// APIレート制限管理
+class RateLimiter {
+  private lastRequestTime = 0;
+  private readonly minInterval = 2000; // 2秒間隔
+
+  async waitIfNeeded(): Promise<void> {
+    const now = Date.now();
+    const timeSinceLastRequest = now - this.lastRequestTime;
+
+    if (timeSinceLastRequest < this.minInterval) {
+      const waitTime = this.minInterval - timeSinceLastRequest;
+      await new Promise((resolve) => setTimeout(resolve, waitTime));
+    }
+
+    this.lastRequestTime = Date.now();
+  }
+}
+
+const rateLimiter = new RateLimiter();
+
 // タグの優先度を判定
 const getTagPriority = (tag: string): number => {
   if (tag.includes("過去に購入") || tag.includes("購入済み")) return 1;
@@ -53,8 +73,10 @@ export function CategoryProductList() {
   const [categoryStates, setCategoryStates] = useState<
     Record<string, CategoryLoadState>
   >({});
-  const [visibleCategories, setVisibleCategories] = useState<Category[]>([]);
+  const [currentCategoryIndex, setCurrentCategoryIndex] = useState(0);
   const [categorySelectionReady, setCategorySelectionReady] = useState(false);
+  const [initialLoadTriggered, setInitialLoadTriggered] = useState(false); // 初回読み込みフラグを追加
+  const loadTriggerRef = useRef<HTMLDivElement>(null);
 
   // 表示するカテゴリを決定
   const categoriesToShow =
@@ -66,12 +88,12 @@ export function CategoryProductList() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setCategorySelectionReady(true);
-    }, 100); // 100ms待ってカテゴリー選択が確定したとみなす
+    }, 100);
 
     return () => clearTimeout(timer);
   }, [displayCategory]);
 
-  // カテゴリの初期化（カテゴリー選択確定後のみ）
+  // カテゴリが変更されたときの初期化
   useEffect(() => {
     if (!categorySelectionReady) return;
 
@@ -85,120 +107,155 @@ export function CategoryProductList() {
       };
     });
     setCategoryStates(initialStates);
-    // 最初のカテゴリーのみ表示（重複排除）
-    const uniqueCategories =
-      categoriesToShow.length > 0 ? [categoriesToShow[0]] : [];
-    setVisibleCategories(uniqueCategories);
+    setCurrentCategoryIndex(0);
+    setInitialLoadTriggered(false); // 初回読み込みフラグをリセット
   }, [categoriesToShow, categorySelectionReady]);
 
-  // 個別カテゴリの読み込み（遅延付き）
+  // 個別カテゴリの読み込み
   const loadCategory = useCallback(
-    async (category: Category, delay: number = 0) => {
-      // 既に読み込み済み、読み込み中、エラー状態の場合はスキップ
-      const currentState = categoryStates[category];
-      if (
-        currentState?.loaded ||
-        currentState?.loading ||
-        currentState?.error
-      ) {
-        return;
-      }
-
-      // 遅延
-      if (delay > 0) {
-        await new Promise((resolve) => setTimeout(resolve, delay));
-      }
-
-      setCategoryStates((prev) => ({
-        ...prev,
-        [category]: { ...prev[category], loading: true, error: null },
-      }));
-
-      try {
-        const rakutenProducts = await searchProductsByCategory(
-          category,
-          authFetch
-        );
-        const products = rakutenProducts.map((product) => ({
-          ...convertRakutenProductToMarketCard(product),
-          category,
-          tags: product.tags ? sortTags(product.tags) : [],
-        }));
-
-        setCategoryStates((prev) => ({
-          ...prev,
-          [category]: {
-            loading: false,
-            loaded: true,
-            error: null,
-            products,
-          },
-        }));
-
-        // 次のカテゴリーを表示（500ms後）
-        const currentIndex = categoriesToShow.indexOf(category);
-        const nextCategory = categoriesToShow[currentIndex + 1];
-        if (nextCategory) {
-          setTimeout(() => {
-            setVisibleCategories((prev) => {
-              // 重複チェック：既に含まれている場合は追加しない
-              if (prev.includes(nextCategory)) {
-                return prev;
-              }
-              return [...prev, nextCategory];
-            });
-          }, 500);
+    async (category: Category) => {
+      // 現在の状態を再取得して最新の状態をチェック
+      setCategoryStates((prevStates) => {
+        const currentState = prevStates[category];
+        if (
+          currentState?.loaded ||
+          currentState?.loading ||
+          currentState?.error
+        ) {
+          return prevStates; // 状態変更なし
         }
-      } catch (err) {
-        console.error(`Error loading category ${category}:`, err);
-        setCategoryStates((prev) => ({
-          ...prev,
-          [category]: {
-            ...prev[category],
-            loading: false,
-            error:
-              err instanceof Error ? err.message : "商品の取得に失敗しました",
-          },
-        }));
 
-        // エラーが発生しても次のカテゴリーは表示する
-        const currentIndex = categoriesToShow.indexOf(category);
-        const nextCategory = categoriesToShow[currentIndex + 1];
-        if (nextCategory) {
-          setTimeout(() => {
-            setVisibleCategories((prev) => {
-              // 重複チェック：既に含まれている場合は追加しない
-              if (prev.includes(nextCategory)) {
-                return prev;
-              }
-              return [...prev, nextCategory];
-            });
-          }, 1000); // エラー時は少し長めの遅延
-        }
-      }
+        // ローディング状態に更新
+        const newStates = {
+          ...prevStates,
+          [category]: { ...prevStates[category], loading: true, error: null },
+        };
+
+        // 非同期でAPI呼び出し
+        (async () => {
+          try {
+            // レート制限を適用
+            await rateLimiter.waitIfNeeded();
+
+            const rakutenProducts = await searchProductsByCategory(
+              category,
+              authFetch
+            );
+            const products = rakutenProducts.map((product) => ({
+              ...convertRakutenProductToMarketCard(product),
+              category,
+              tags: product.tags ? sortTags(product.tags) : [],
+            }));
+
+            setCategoryStates((prev) => ({
+              ...prev,
+              [category]: {
+                loading: false,
+                loaded: true,
+                error: null,
+                products,
+              },
+            }));
+          } catch (err) {
+            console.error(`Error loading category ${category}:`, err);
+            setCategoryStates((prev) => ({
+              ...prev,
+              [category]: {
+                ...prev[category],
+                loading: false,
+                error:
+                  err instanceof Error
+                    ? err.message
+                    : "商品の取得に失敗しました",
+              },
+            }));
+          }
+        })();
+
+        return newStates;
+      });
     },
-    [authFetch, categoriesToShow, categoryStates]
+    [authFetch] // categoryStatesへの依存を削除
   );
 
-  // 各カテゴリーの読み込みトリガー（カテゴリー選択確定後のみ）
+  // 最初のカテゴリーの読み込み（一度だけ実行）
   useEffect(() => {
-    if (!categorySelectionReady) return;
+    if (
+      !categorySelectionReady ||
+      categoriesToShow.length === 0 ||
+      initialLoadTriggered
+    )
+      return;
 
-    visibleCategories.forEach((category, index) => {
-      // categoryStatesでローディング状態をチェック（loadedCategoriesは使わない）
-      if (
-        !categoryStates[category]?.loading &&
-        !categoryStates[category]?.loaded &&
-        !categoryStates[category]?.error
-      ) {
-        // 各カテゴリーを順次読み込み（最初のカテゴリーは即座に、以降は500ms間隔）
-        const delay = index === 0 ? 0 : 500;
-        setTimeout(() => {
-          loadCategory(category, 0);
-        }, delay);
+    const firstCategory = categoriesToShow[0];
+    if (firstCategory) {
+      setInitialLoadTriggered(true); // フラグを設定
+      loadCategory(firstCategory);
+    }
+  }, [
+    categorySelectionReady,
+    categoriesToShow,
+    loadCategory,
+    initialLoadTriggered,
+  ]);
+
+  // 最初のカテゴリーの読み込み
+  useEffect(() => {
+    if (!categorySelectionReady || categoriesToShow.length === 0) return;
+
+    const firstCategory = categoriesToShow[0];
+    if (firstCategory) {
+      loadCategory(firstCategory);
+    }
+  }, [categorySelectionReady, categoriesToShow, loadCategory]);
+
+  // Intersection Observer で次のカテゴリーの読み込みトリガーを監視
+  useEffect(() => {
+    if (!loadTriggerRef.current || !categorySelectionReady) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const nextIndex = currentCategoryIndex + 1;
+            const nextCategory = categoriesToShow[nextIndex];
+            const currentCategory = categoriesToShow[currentCategoryIndex];
+
+            // 現在のカテゴリーが完全に読み込まれている場合のみ次を読み込み
+            const currentCategoryState = categoryStates[currentCategory];
+            const isCurrentCategoryFullyLoaded =
+              currentCategoryState?.loaded &&
+              currentCategoryState.products.length > 0;
+
+            if (
+              nextCategory &&
+              isCurrentCategoryFullyLoaded &&
+              !categoryStates[nextCategory]?.loaded &&
+              !categoryStates[nextCategory]?.loading &&
+              !categoryStates[nextCategory]?.error
+            ) {
+              setCurrentCategoryIndex(nextIndex);
+              loadCategory(nextCategory);
+            }
+          }
+        });
+      },
+      {
+        rootMargin: "100px", // より保守的な値に変更
+        threshold: 0.1,
       }
-    });
-  }, [visibleCategories, loadCategory, categoryStates, categorySelectionReady]); // loadedCategories を依存配列から削除
+    );
+
+    observer.observe(loadTriggerRef.current);
+
+    return () => observer.disconnect();
+  }, [
+    currentCategoryIndex,
+    categoriesToShow,
+    categoryStates,
+    loadCategory,
+    categorySelectionReady,
+  ]);
 
   // カテゴリー選択確定前はローディング表示
   if (!categorySelectionReady) {
@@ -210,19 +267,28 @@ export function CategoryProductList() {
     );
   }
 
+  // 表示するカテゴリー（現在のインデックスまで）
+  const visibleCategories = categoriesToShow.slice(0, currentCategoryIndex + 1);
+
   return (
     <>
-      {visibleCategories
-        .filter((category, index, self) => self.indexOf(category) === index) // 重複除去
-        .map((category, index) => (
-          <CategorySection
-            key={`category-section-${category}`} // より具体的なキー
-            category={category}
-            state={categoryStates[category]}
-            onRetry={() => loadCategory(category)}
-            isFirst={index === 0} // 最初のカテゴリーかどうかを判定
-          />
-        ))}
+      {visibleCategories.map((category, index) => (
+        <CategorySection
+          key={`category-section-${category}`}
+          category={category}
+          state={categoryStates[category]}
+          onRetry={() => loadCategory(category)}
+          isFirst={index === 0}
+          isLast={index === visibleCategories.length - 1}
+          shouldShowTrigger={
+            index === currentCategoryIndex &&
+            currentCategoryIndex < categoriesToShow.length - 1
+          }
+          triggerRef={
+            index === currentCategoryIndex ? loadTriggerRef : undefined
+          }
+        />
+      ))}
     </>
   );
 }
@@ -233,6 +299,9 @@ interface CategorySectionProps {
   state: CategoryLoadState;
   onRetry: () => void;
   isFirst: boolean;
+  isLast: boolean;
+  shouldShowTrigger: boolean;
+  triggerRef?: React.RefObject<HTMLDivElement | null>;
 }
 
 function CategorySection({
@@ -240,6 +309,8 @@ function CategorySection({
   state,
   onRetry,
   isFirst,
+  shouldShowTrigger,
+  triggerRef,
 }: CategorySectionProps) {
   if (!state) return null;
 
@@ -298,6 +369,16 @@ function CategorySection({
               }}
             />
           ))}
+
+          {/* 商品リストの中央あたりに次のカテゴリー読み込みトリガーを配置 */}
+          {shouldShowTrigger && triggerRef && (
+            <Box
+              ref={triggerRef}
+              height='1px'
+              position='relative'
+              top={`-${Math.floor(state.products.length / 2) * 100}px`} // 商品リストの中央付近
+            />
+          )}
         </Box>
       )}
 
@@ -307,6 +388,11 @@ function CategorySection({
           <Text color='gray.600'>
             {CategoryLabels[category]}の商品が見つかりませんでした
           </Text>
+
+          {/* 商品がない場合でも次のカテゴリーのトリガーを配置 */}
+          {shouldShowTrigger && triggerRef && (
+            <Box ref={triggerRef} height='1px' mt={4} />
+          )}
         </Box>
       )}
     </Box>

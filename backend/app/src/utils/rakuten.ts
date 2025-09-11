@@ -57,7 +57,6 @@ class RakutenAppIdManager {
       if (now - lastUsedTime >= this.cooldownMs) {
         this.currentIndex = (index + 1) % this.appIds.length;
         this.lastUsed.set(appId, now);
-        console.log(`Using App ID ${index + 1}/${this.appIds.length}`);
         return appId;
       }
     }
@@ -70,7 +69,6 @@ class RakutenAppIdManager {
     if (oldestEntry) {
       const [appId] = oldestEntry;
       this.lastUsed.set(appId, now);
-      console.log(`All IDs in cooldown, using oldest: ${appId}`);
       return appId;
     }
 
