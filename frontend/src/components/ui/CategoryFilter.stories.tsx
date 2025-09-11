@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { useState } from "react";
-import { CategoryFilter, type CategoryFilterValue } from "./CategoryFilter";
+import { CategoryFilter } from "./CategoryFilter";
 
 const meta = {
   title: "UI/CategoryFilter",
@@ -9,39 +8,27 @@ const meta = {
     layout: "centered",
   },
   tags: ["autodocs"],
-  args: {
-    title: "カテゴリ",
-    includeAll: true,
-    minColumnWidthPx: 180,
-  },
 } satisfies Meta<typeof CategoryFilter>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-// Stateful wrapper to demo selection interaction
+// Basic demo
 export const Default: Story = {
-  render: (args) => {
-    const [selected, setSelected] = useState<CategoryFilterValue>("all");
+  render: () => {
     return (
       <div style={{ width: 900 }}>
-        <CategoryFilter {...args} selected={selected} onChange={setSelected} />
+        <CategoryFilter />
       </div>
     );
   },
 };
 
-export const WithoutAll: Story = {
-  render: (args) => {
-    const [selected, setSelected] = useState<CategoryFilterValue>("Water");
+export const InContainer: Story = {
+  render: () => {
     return (
-      <div style={{ width: 900 }}>
-        <CategoryFilter
-          {...args}
-          includeAll={false}
-          selected={selected}
-          onChange={setSelected}
-        />
+      <div style={{ width: 400, padding: 20, backgroundColor: "#f5f5f5" }}>
+        <CategoryFilter />
       </div>
     );
   },

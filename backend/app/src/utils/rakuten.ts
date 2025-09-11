@@ -21,6 +21,154 @@ export class RakutenApiError extends Error {
   }
 }
 
+// アプリケーションIDの管理
+class RakutenAppIdManager {
+  private appIds: string[];
+  private currentIndex: number = 0;
+  private lastUsed: Map<string, number> = new Map();
+  private readonly cooldownMs = 1000; // 1秒のクールダウン
+
+  constructor() {
+    const envIds =
+      process.env.RAKUTEN_APP_IDS || process.env.RAKUTEN_APP_ID || "";
+    this.appIds = envIds
+      .split(",")
+      .map((id) => id.trim())
+      .filter((id) => id.length > 0);
+
+    if (this.appIds.length === 0) {
+      throw new Error(
+        "RAKUTEN_APP_IDS or RAKUTEN_APP_ID environment variable is required",
+      );
+    }
+
+    console.log(`Initialized with ${this.appIds.length} Rakuten App IDs`);
+  }
+
+  getNextAppId(): string {
+    const now = Date.now();
+
+    // 使用可能なIDを探す（クールダウン期間を過ぎているもの）
+    for (let i = 0; i < this.appIds.length; i++) {
+      const index = (this.currentIndex + i) % this.appIds.length;
+      const appId = this.appIds[index];
+      const lastUsedTime = this.lastUsed.get(appId) || 0;
+
+      if (now - lastUsedTime >= this.cooldownMs) {
+        this.currentIndex = (index + 1) % this.appIds.length;
+        this.lastUsed.set(appId, now);
+        console.log(`Using App ID ${index + 1}/${this.appIds.length}`);
+        return appId;
+      }
+    }
+
+    // すべてのIDがクールダウン中の場合、最も古いものを使用
+    const oldestEntry = Array.from(this.lastUsed.entries()).sort(
+      (a, b) => a[1] - b[1],
+    )[0];
+
+    if (oldestEntry) {
+      const [appId] = oldestEntry;
+      this.lastUsed.set(appId, now);
+      console.log(`All IDs in cooldown, using oldest: ${appId}`);
+      return appId;
+    }
+
+    // フォールバック
+    const appId = this.appIds[this.currentIndex];
+    this.currentIndex = (this.currentIndex + 1) % this.appIds.length;
+    this.lastUsed.set(appId, now);
+    return appId;
+  }
+}
+
+// シングルトンインスタンス
+const appIdManager = new RakutenAppIdManager();
+
+// 遅延関数
+const delay = (ms: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, ms));
+
+// リトライ機能付きFetch
+async function fetchWithRetry(
+  url: string,
+  options: RequestInit = {},
+  maxRetries: number = 3,
+  baseDelayMs: number = 1000,
+): Promise<Response> {
+  let lastError: Error | null = null;
+
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      if (attempt > 0) {
+        console.log(`Fetch attempt ${attempt + 1}/${maxRetries + 1}: ${url}`);
+      }
+
+      const response = await fetch(url, {
+        ...options,
+        headers: {
+          Accept: "application/json",
+          ...options.headers,
+        },
+      });
+
+      if (response.ok) {
+        return response;
+      }
+
+      // レート制限エラーの場合
+      if (response.status === 429) {
+        const retryAfter = response.headers.get("Retry-After");
+        const retryAfterSeconds = retryAfter ? Number(retryAfter) : undefined;
+
+        if (attempt < maxRetries) {
+          const delayMs = retryAfterSeconds
+            ? retryAfterSeconds * 1000
+            : baseDelayMs * Math.pow(2, attempt);
+          console.log(`Rate limited. Retrying after ${delayMs}ms...`);
+          await delay(delayMs);
+          continue;
+        }
+
+        throw new RakutenApiError(
+          response.status,
+          response.statusText,
+          retryAfterSeconds,
+        );
+      }
+
+      // その他のHTTPエラー
+      if (attempt < maxRetries) {
+        const delayMs = baseDelayMs * Math.pow(2, attempt);
+        console.log(
+          `HTTP error ${response.status}. Retrying after ${delayMs}ms...`,
+        );
+        await delay(delayMs);
+        continue;
+      }
+
+      throw new RakutenApiError(response.status, response.statusText);
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error(String(error));
+
+      if (error instanceof RakutenApiError) {
+        throw error; // RakutenApiErrorはそのまま再スロー
+      }
+
+      if (attempt < maxRetries) {
+        const delayMs = baseDelayMs * Math.pow(2, attempt);
+        console.log(
+          `Network error: ${lastError.message}. Retrying after ${delayMs}ms...`,
+        );
+        await delay(delayMs);
+        continue;
+      }
+    }
+  }
+
+  throw lastError || new Error("Unknown error occurred");
+}
+
 type V2Item = {
   itemName: string;
   itemCode: string;
@@ -118,8 +266,10 @@ export async function searchRakutenItemsV2(
   ].join(",");
 
   while (results.length < limit) {
+    const appId = appIdManager.getNextAppId();
+
     const url = new URL(ENDPOINT);
-    url.searchParams.set("applicationId", String(process.env.RAKUTEN_APP_ID));
+    url.searchParams.set("applicationId", appId);
     url.searchParams.set("keyword", keyword);
     url.searchParams.set("format", "json");
     url.searchParams.set("formatVersion", "2");
@@ -127,15 +277,7 @@ export async function searchRakutenItemsV2(
     url.searchParams.set("hits", String(perPage));
     url.searchParams.set("page", String(page));
 
-    const res = await fetch(url.toString(), {
-      headers: { Accept: "application/json" },
-    });
-    if (!res.ok) {
-      const ra = res.headers.get("Retry-After");
-      const retryAfterSeconds = ra ? Number(ra) : undefined;
-      throw new RakutenApiError(res.status, res.statusText, retryAfterSeconds);
-    }
-
+    const res = await fetchWithRetry(url.toString());
     const data: V2Response = await res.json();
     const items = data.Items ?? [];
     if (items.length === 0) break;
@@ -158,6 +300,11 @@ export async function searchRakutenItemsV2(
 
     page += 1;
     if (data.pageCount && page > data.pageCount) break;
+
+    // ページ間の遅延（レート制限対策）
+    if (results.length < limit && page <= (data.pageCount || 1)) {
+      await delay(200); // 200ms遅延
+    }
   }
 
   return results;
@@ -182,23 +329,17 @@ export async function getRakutenItemByCodeV2(
     "catchcopy",
   ].join(",");
 
+  const appId = appIdManager.getNextAppId();
+
   const url = new URL(ENDPOINT);
-  url.searchParams.set("applicationId", String(process.env.RAKUTEN_APP_ID));
+  url.searchParams.set("applicationId", appId);
   url.searchParams.set("format", "json");
   url.searchParams.set("formatVersion", "2");
   url.searchParams.set("elements", elements);
   url.searchParams.set("itemCode", itemCode);
   url.searchParams.set("hits", "1");
 
-  const res = await fetch(url.toString(), {
-    headers: { Accept: "application/json" },
-  });
-  if (!res.ok) {
-    const ra = res.headers.get("Retry-After");
-    const retryAfterSeconds = ra ? Number(ra) : undefined;
-    throw new RakutenApiError(res.status, res.statusText, retryAfterSeconds);
-  }
-
+  const res = await fetchWithRetry(url.toString());
   const data: V2Response = await res.json();
   const it = (data.Items ?? [])[0];
   if (!it) return undefined;
@@ -226,6 +367,11 @@ export async function getRakutenItemsByCodesV2(
   for (const code of itemCodes) {
     const item = await getRakutenItemByCodeV2(code);
     if (item) results.push(item);
+
+    // アイテム間の遅延（レート制限対策）
+    if (itemCodes.indexOf(code) < itemCodes.length - 1) {
+      await delay(150); // 150ms遅延
+    }
   }
   return results;
 }

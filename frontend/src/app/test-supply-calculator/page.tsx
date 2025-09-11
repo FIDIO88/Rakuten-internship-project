@@ -9,8 +9,10 @@ import type { CalculatedSupply, FamilyComposition } from "@/types/supply";
 const sampleFamilyComposition: FamilyComposition = {
   adults: 2,
   children: 1,
-  elderly: 0,
-  pets: 1,
+  infants: 0,
+  seniors: 0,
+  dogs: 1,
+  cats: 0,
 };
 
 const sampleSupplies: CalculatedSupply[] = [
@@ -21,8 +23,10 @@ const sampleSupplies: CalculatedSupply[] = [
     unit: "リットル/日",
     adultMultiplier: 1,
     childMultiplier: 0.7,
-    elderlyMultiplier: 1,
-    petMultiplier: 0.1,
+    infantMultiplier: 0.5,
+    seniorMultiplier: 1,
+    dogMultiplier: 0.1,
+    catMultiplier: 0.08,
     description: "1人1日3リットルが基準",
     calculatedAmount: 9,
   },
@@ -33,8 +37,10 @@ const sampleSupplies: CalculatedSupply[] = [
     unit: "食",
     adultMultiplier: 1,
     childMultiplier: 0.8,
-    elderlyMultiplier: 0.9,
-    petMultiplier: 0.5,
+    infantMultiplier: 0.6,
+    seniorMultiplier: 0.9,
+    dogMultiplier: 0.5,
+    catMultiplier: 0.3,
     description: "1日3食×3日分",
     calculatedAmount: 24,
   },
@@ -45,14 +51,22 @@ const sampleSupplies: CalculatedSupply[] = [
     unit: "セット",
     adultMultiplier: 0.3,
     childMultiplier: 0.2,
-    elderlyMultiplier: 0.5,
-    petMultiplier: 0.1,
+    infantMultiplier: 0.1,
+    seniorMultiplier: 0.5,
+    dogMultiplier: 0.1,
+    catMultiplier: 0.1,
     description: "基本的な応急処置用品",
     calculatedAmount: 2,
   },
 ];
 
-const totalMembers = 4;
+const totalMembers =
+  sampleFamilyComposition.adults +
+  sampleFamilyComposition.children +
+  sampleFamilyComposition.infants +
+  sampleFamilyComposition.seniors +
+  sampleFamilyComposition.dogs +
+  sampleFamilyComposition.cats;
 
 /**
  * 物资计算结果展示测试页面
