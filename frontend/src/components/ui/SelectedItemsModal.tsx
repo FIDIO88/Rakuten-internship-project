@@ -4,8 +4,9 @@ import React, { useState } from "react";
 import { Button, Text, HStack, Input } from "@chakra-ui/react";
 import { useCart } from "@/providers/CartProvider";
 import { addStockItem } from "@/utils/stock-api";
-import { toaster, Toaster } from "@/components/ui/toaster";
+import { Toaster } from "@/components/ui/toaster";
 import { useRouter } from "next/navigation";
+import { showPurchaseSuccessToast, showErrorToast } from "@/components/atoms";
 
 export type SelectedItem = {
   id: string;
@@ -54,10 +55,7 @@ export function SelectedItemsModal({
       (item) => item.cart_item_id === selectedItem.id
     );
     if (!cartItem) {
-      toaster.error({
-        title: "エラー",
-        description: "カートアイテムが見つかりません",
-      });
+      showErrorToast("エラー", "カートアイテムが見つかりません");
       return;
     }
 
@@ -71,21 +69,10 @@ export function SelectedItemsModal({
       const result = await addStockItem(stockData);
 
       if (result.success) {
-        // 商品名を短く表示
-        const shortName =
-          selectedItem.name.length > 20
-            ? selectedItem.name.substring(0, 20) + "..."
-            : selectedItem.name;
-
         // 成功時のモーダル表示
-        toaster.success({
-          title: "楽天市場に移動中",
-          description: `「${shortName}」を在庫に追加しました！`,
-          action: {
-            label: "在庫管理へ",
-            onClick: () => router.push("/stock"),
-          },
-        });
+        showPurchaseSuccessToast(selectedItem.name, () =>
+          router.push("/stock")
+        );
 
         // カートから削除
         removeFromCart(selectedItem.id);
@@ -101,17 +88,11 @@ export function SelectedItemsModal({
           }
         }, 2000);
       } else {
-        toaster.error({
-          title: "購入失敗",
-          description: result.message || "購入に失敗しました",
-        });
+        showErrorToast("購入失敗", result.message || "購入に失敗しました");
       }
     } catch (error) {
       console.error("購入エラー:", error);
-      toaster.error({
-        title: "エラー",
-        description: "購入処理中にエラーが発生しました",
-      });
+      showErrorToast("エラー", "購入処理中にエラーが発生しました");
     } finally {
       setPurchasingItems((prev) => {
         const newSet = new Set(prev);

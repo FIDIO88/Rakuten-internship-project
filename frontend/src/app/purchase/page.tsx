@@ -65,6 +65,10 @@ export default function Page() {
       </Box>
 
       <PurchaseCategoryFilter />
+
+      {/* 仕切り線（全幅） */}
+      <Box height='1px' bg='gray.300' mb={6} />
+
       {categoryInitialized ? (
         <Box
           display='grid'
@@ -85,7 +89,7 @@ export default function Page() {
             flexDirection='column'
             gap={4}
             height='fit-content'
-            mt='70px'
+            mt='55px'
           >
             {/* 上部: 注文概要 */}
             <OrderSummary onShowSelectedItems={() => setIsListOpen(true)} />

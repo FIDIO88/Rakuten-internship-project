@@ -4,39 +4,25 @@ import {
   Flex,
   Heading,
   BoxProps,
-  FlexProps,
   Image,
   Text,
-  Button,
   Badge,
-  Input,
   Icon,
-  IconButton,
 } from "@chakra-ui/react";
-import {
-  FiShoppingCart,
-  FiExternalLink,
-  FiPlus,
-  FiMinus,
-} from "react-icons/fi";
 import { FaStar, FaStore } from "react-icons/fa";
-import { toaster } from "@/components/ui/toaster";
 
 import { Categories, get, type Category } from "../../../../params/category";
 import { useCart } from "@/providers/CartProvider";
-
-type Product = {
-  name: string;
-  category: string;
-  id: string;
-  price: number;
-  imageUrl?: string;
-  shopName?: string;
-  reviewAverage?: number;
-  reviewCount?: number;
-  url?: string;
-  tags?: string[];
-};
+import {
+  CardTemplate,
+  CardHeader,
+  CardContent,
+  QuantityInput,
+  AddToCartButton,
+  DetailsButton,
+  showCartAddedToast,
+  type Product,
+} from "@/components/atoms";
 
 type MarketCardProps = BoxProps & {
   product?: Product;
@@ -52,38 +38,6 @@ const sizeMap: Record<
   lg: { w: "420px" },
   full: { w: "100%" },
 };
-
-function CardTemplate(props: BoxProps) {
-  return (
-    <Box
-      border='1px solid #e5e7eb'
-      borderRadius='8px'
-      bg='#fff'
-      color='inherit'
-      overflow='hidden'
-      boxShadow='0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)'
-      {...props}
-    />
-  );
-}
-
-function CardHeader(props: FlexProps) {
-  return (
-    <Flex
-      as='header'
-      flexDirection='column'
-      px={4}
-      py={3}
-      gap={1}
-      align='stretch'
-      {...props}
-    />
-  );
-}
-
-function CardContent(props: BoxProps) {
-  return <Box px={4} py={2} {...props} />;
-}
 
 /** 軽量タグ表示（楽天カラー対応） */
 function ProductTag({
@@ -106,85 +60,6 @@ function ProductTag({
     >
       {children}
     </Badge>
-  );
-}
-
-/** 数量入力コンポーネント */
-function QuantityInput({
-  label,
-  value,
-  onChange,
-  unit,
-  min = 1,
-}: {
-  label: string;
-  value: number;
-  onChange: (value: number) => void;
-  unit?: string;
-  min?: number;
-}) {
-  return (
-    <Flex align='center' gap={2}>
-      <Text fontSize='sm' color='gray.800' minW='40px' fontWeight='medium'>
-        {label}
-      </Text>
-      <Flex align='center' bg='gray.200' borderRadius='md' p={1}>
-        <IconButton
-          size='xs'
-          variant='outline'
-          borderColor='gray.400'
-          color='gray.700'
-          bg='white'
-          onClick={() => onChange(Math.max(min, value - 1))}
-          disabled={value <= min}
-          _hover={{ bg: "gray.700", color: "white", borderColor: "gray.700" }}
-          _disabled={{
-            bg: "gray.100",
-            color: "gray.400",
-            cursor: "not-allowed",
-          }}
-        >
-          <Icon as={FiMinus} />
-        </IconButton>
-        <Input
-          size='xs'
-          type='number'
-          value={value}
-          onChange={(e) => onChange(Number(e.target.value) || min)}
-          min={min}
-          w='50px'
-          textAlign='center'
-          border='none'
-          bg='transparent'
-          _focus={{ outline: "none" }}
-          css={{
-            "&::-webkit-outer-spin-button, &::-webkit-inner-spin-button": {
-              WebkitAppearance: "none",
-              margin: 0,
-            },
-            "&[type=number]": {
-              MozAppearance: "textfield",
-            },
-          }}
-        />
-        <IconButton
-          size='xs'
-          variant='outline'
-          borderColor='gray.400'
-          color='gray.700'
-          bg='white'
-          onClick={() => onChange(value + 1)}
-          _hover={{ bg: "gray.700", color: "white", borderColor: "gray.700" }}
-        >
-          <Icon as={FiPlus} />
-        </IconButton>
-      </Flex>
-      {unit && (
-        <Text fontSize='xs' color='gray.600'>
-          {unit}
-        </Text>
-      )}
-    </Flex>
   );
 }
 
@@ -230,15 +105,7 @@ export default function MarketCard({
     });
 
     // カート追加の成功通知
-    const shortName =
-      product.name.length > 20
-        ? product.name.substring(0, 20) + "..."
-        : product.name;
-
-    toaster.success({
-      title: "カートに追加しました",
-      description: `「${shortName}」`,
-    });
+    showCartAddedToast(product.name);
   };
 
   if (!product) {
@@ -385,43 +252,12 @@ export default function MarketCard({
                     rel='noopener noreferrer'
                     style={{ textDecoration: "none", width: "100%" }}
                   >
-                    <Button
-                      size='xs'
-                      variant='outline'
-                      borderColor='gray.800'
-                      color='gray.800'
-                      bg='white'
-                      w='full'
-                      _hover={{
-                        bg: "gray.800",
-                        color: "white",
-                        textDecoration: "none",
-                      }}
-                    >
-                      <Icon as={FiExternalLink} mr={1} />
-                      詳細
-                    </Button>
+                    <DetailsButton />
                   </a>
                 </Box>
               )}
 
-              <Button
-                size='sm'
-                bg='rakuten.500'
-                color='white'
-                w='full'
-                onClick={handleAddToCart}
-                fontWeight='bold'
-                _hover={{
-                  bg: "white",
-                  color: "rakuten.500",
-                  borderWidth: "1px",
-                  borderColor: "rakuten.500",
-                }}
-              >
-                <Icon as={FiShoppingCart} mr={1} />
-                カートに追加
-              </Button>
+              <AddToCartButton onClick={handleAddToCart} />
             </Flex>
           </Flex>
         </Flex>

@@ -214,12 +214,13 @@ export function CategoryProductList() {
     <>
       {visibleCategories
         .filter((category, index, self) => self.indexOf(category) === index) // 重複除去
-        .map((category) => (
+        .map((category, index) => (
           <CategorySection
             key={`category-section-${category}`} // より具体的なキー
             category={category}
             state={categoryStates[category]}
             onRetry={() => loadCategory(category)}
+            isFirst={index === 0} // 最初のカテゴリーかどうかを判定
           />
         ))}
     </>
@@ -231,15 +232,21 @@ interface CategorySectionProps {
   category: Category;
   state: CategoryLoadState;
   onRetry: () => void;
+  isFirst: boolean;
 }
 
-function CategorySection({ category, state, onRetry }: CategorySectionProps) {
+function CategorySection({
+  category,
+  state,
+  onRetry,
+  isFirst,
+}: CategorySectionProps) {
   if (!state) return null;
 
   return (
     <Box mb={12}>
-      {/* カテゴリーディバイダー */}
-      <Box height='1px' bg='gray.300' mb={4} />
+      {/* カテゴリー間のディバイダー（最初のカテゴリー以外） */}
+      {!isFirst && <Box height='1px' bg='gray.300' mb={4} />}
 
       {/* カテゴリータイトル */}
       <Text
