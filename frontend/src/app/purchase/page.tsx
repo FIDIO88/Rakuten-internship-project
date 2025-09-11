@@ -59,7 +59,7 @@ export default function Page() {
         <Box
           display='grid'
           gridTemplateColumns='1fr 360px'
-          gap={6}
+          gap={8}
           alignItems='start'
         >
           {/* 左側: 商品リスト */}
@@ -75,6 +75,7 @@ export default function Page() {
             flexDirection='column'
             gap={4}
             height='fit-content'
+            mt='70px'
           >
             {/* 上部: 注文概要 */}
             <OrderSummary onShowSelectedItems={() => setIsListOpen(true)} />

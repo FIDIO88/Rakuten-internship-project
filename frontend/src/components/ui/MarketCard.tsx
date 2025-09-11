@@ -8,8 +8,18 @@ import {
   Image,
   Text,
   Button,
+  Badge,
   Input,
+  Icon,
+  IconButton,
 } from "@chakra-ui/react";
+import {
+  FiShoppingCart,
+  FiExternalLink,
+  FiPlus,
+  FiMinus,
+} from "react-icons/fi";
+import { FaStar, FaStore } from "react-icons/fa";
 
 import { Categories, get, type Category } from "../../../../params/category";
 import { useCart } from "@/providers/CartProvider";
@@ -36,21 +46,21 @@ const sizeMap: Record<
   NonNullable<MarketCardProps["size"]>,
   { w?: string; h?: string }
 > = {
-  sm: { w: "240px", h: "120px" },
-  md: { w: "320px", h: "160px" },
-  lg: { w: "420px", h: "200px" },
-  full: { w: "100%", h: "200px" },
+  sm: { w: "240px" },
+  md: { w: "320px" },
+  lg: { w: "420px" },
+  full: { w: "100%" },
 };
 
 function CardTemplate(props: BoxProps) {
   return (
     <Box
-      borderWidth='1px'
-      borderRadius='xl'
-      bg='white'
+      border='1px solid #e5e7eb'
+      borderRadius='8px'
+      bg='#fff'
       color='inherit'
-      boxShadow='sm'
       overflow='hidden'
+      boxShadow='0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)'
       {...props}
     />
   );
@@ -74,7 +84,7 @@ function CardContent(props: BoxProps) {
   return <Box px={4} py={2} {...props} />;
 }
 
-/** 軽量タグ表示（Chakra の Tag が利用できない環境向け） */
+/** 軽量タグ表示（楽天カラー対応） */
 function ProductTag({
   children,
   isPurchased = false,
@@ -83,28 +93,98 @@ function ProductTag({
   isPurchased?: boolean;
 }) {
   return (
-    <Box
-      as='span'
+    <Badge
       px={2}
-      py='2px'
-      bg={isPurchased ? "green.500" : "gray.100"}
-      color={isPurchased ? "white" : "gray.800"}
-      borderRadius='md'
+      py={1}
+      bg={isPurchased ? "rakuten.500" : "gray.800"}
+      color='white'
+      borderRadius='sm'
       fontSize='xs'
-      lineHeight='1'
-      fontWeight={isPurchased ? "bold" : "normal"}
-      border={isPurchased ? "1px solid" : "none"}
-      borderColor={isPurchased ? "green.600" : "transparent"}
+      fontWeight='medium'
+      textTransform='none'
     >
       {children}
-    </Box>
+    </Badge>
   );
 }
 
-// 追加: タイトルを文字数で切るユーティリティ
-function truncateTitle(s?: string, max = 40) {
-  if (!s) return "";
-  return s.length > max ? s.slice(0, max) + "　..." : s;
+/** 数量入力コンポーネント */
+function QuantityInput({
+  label,
+  value,
+  onChange,
+  unit,
+  min = 1,
+}: {
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+  unit?: string;
+  min?: number;
+}) {
+  return (
+    <Flex align='center' gap={2}>
+      <Text fontSize='sm' color='gray.800' minW='40px' fontWeight='medium'>
+        {label}
+      </Text>
+      <Flex align='center' bg='gray.200' borderRadius='md' p={1}>
+        <IconButton
+          size='xs'
+          variant='outline'
+          borderColor='gray.400'
+          color='gray.700'
+          bg='white'
+          onClick={() => onChange(Math.max(min, value - 1))}
+          disabled={value <= min}
+          _hover={{ bg: "gray.700", color: "white", borderColor: "gray.700" }}
+          _disabled={{
+            bg: "gray.100",
+            color: "gray.400",
+            cursor: "not-allowed",
+          }}
+        >
+          <Icon as={FiMinus} />
+        </IconButton>
+        <Input
+          size='xs'
+          type='number'
+          value={value}
+          onChange={(e) => onChange(Number(e.target.value) || min)}
+          min={min}
+          w='50px'
+          textAlign='center'
+          border='none'
+          bg='transparent'
+          _focus={{ outline: "none" }}
+          css={{
+            "&::-webkit-outer-spin-button, &::-webkit-inner-spin-button": {
+              WebkitAppearance: "none",
+              margin: 0,
+            },
+            "&[type=number]": {
+              MozAppearance: "textfield",
+            },
+          }}
+        />
+        <IconButton
+          size='xs'
+          variant='outline'
+          borderColor='gray.400'
+          color='gray.700'
+          bg='white'
+          onClick={() => onChange(value + 1)}
+          _hover={{ bg: "gray.700", color: "white", borderColor: "gray.700" }}
+        >
+          <Icon as={FiPlus} />
+        </IconButton>
+      </Flex>
+      {unit && (
+        <Text fontSize='xs' color='gray.600'>
+          {unit}
+        </Text>
+      )}
+    </Flex>
+  );
 }
 
 export default function MarketCard({
@@ -151,7 +231,7 @@ export default function MarketCard({
 
   if (!product) {
     return (
-      <CardTemplate w={dims.w} h={dims.h} {...rest}>
+      <CardTemplate w={dims.w} {...rest}>
         <CardHeader>
           <Heading as='h3' size='sm'>
             表示できる商品がありません
@@ -165,172 +245,175 @@ export default function MarketCard({
   }
 
   return (
-    <CardTemplate w={dims.w} h={dims.h} {...rest}>
-      <CardHeader>
-        <Flex justify='space-between' align='center'>
-          {/* 商品名：文字数で打ち切り（hover で全体を確認可能） */}
-          <Box minW={0} mr={3}>
-            <Text
-              as='div'
-              fontSize='sm'
-              fontWeight='semibold'
-              title={product.name} /* フルタイトルをツールチップ表示 */
-            >
-              {truncateTitle(product.name, 70)}
-            </Text>
-          </Box>
-        </Flex>
-      </CardHeader>
-
-      <CardContent px={12}>
-        {/* 横並び：左=画像(固定)、中央=情報(可変)、右=操作パネル(固定) */}
-        <Flex align='center' gap={4}>
-          {/* 左：画像 */}
-          <Box w='140px'>
+    <CardTemplate w={dims.w} {...rest}>
+      <Box p={4}>
+        <Flex gap={4} align='center'>
+          {/* 左：商品画像 */}
+          <Box flexShrink={0} display='flex' alignItems='center'>
             {product.imageUrl ? (
               <Image
                 src={product.imageUrl}
                 alt={product.name}
-                boxSize='120px'
+                boxSize='140px'
                 objectFit='cover'
-                borderRadius='md'
+                borderRadius='lg'
               />
             ) : (
-              <Box w='120px' h='120px' bg='gray.100' borderRadius='md' />
+              <Box
+                w='140px'
+                h='140px'
+                bg='gray.100'
+                borderRadius='lg'
+                display='flex'
+                alignItems='center'
+                justifyContent='center'
+              >
+                <Text fontSize='sm' color='gray.500'>
+                  画像なし
+                </Text>
+              </Box>
             )}
           </Box>
 
-          {/* 中央：ショップ名 / タグ / 内容量 / 数量*/}
-          <Box flex='1' alignSelf='flex-start' minW={0}>
-            <Flex
-              direction='column'
-              justify='space-between'
-              align='flex-start'
-              h='100%'
+          {/* 中央：商品詳細 */}
+          <Flex direction='column' flex='1' gap={2}>
+            {/* 商品名 */}
+            <Text
+              fontSize='md'
+              fontWeight='semibold'
+              color='gray.800'
+              lineHeight='1.3'
+              textAlign='justify'
+              title={product.name}
             >
-              <Box>
-                <Text fontSize='sm' color='gray.600'>
+              {product.name}
+            </Text>
+
+            {/* ショップ名と価格 */}
+            <Flex justify='space-between' align='center' mb={2}>
+              <Flex align='center' gap={1}>
+                <Icon as={FaStore} color='gray.600' size='sm' />
+                <Text fontSize='xs' color='gray.600'>
                   {product.shopName}
                 </Text>
-              </Box>
-
-              {/* タグ表示（カテゴリータグは除去） */}
-              {product.tags && product.tags.length > 0 && (
-                <Box
-                  mt={2}
-                  display='flex'
-                  flexWrap='wrap'
-                  gap={2}
-                  alignItems='center'
-                >
-                  {product.tags.slice(0, 6).map((t) => (
-                    <ProductTag
-                      key={t}
-                      isPurchased={
-                        t.includes("過去に購入") || t.includes("購入済み")
-                      }
-                    >
-                      {t}
-                    </ProductTag>
-                  ))}
-                </Box>
-              )}
-
-              {/* 内容量ラベル + 入力（中央カラム） */}
-              <Flex mt={2} align='center' justify={"flex-start"}>
-                {/* カテゴリーの unit を表示するボックス（少し余白をとる） */}
-                <Box minW='56px' textAlign='flex-start'>
-                  <Text fontSize='sm' color='gray.600'>
-                    内容量
-                  </Text>
-                </Box>
-                <Input
-                  size='sm'
-                  type='number'
-                  value={contentAmount}
-                  onChange={(e) =>
-                    setContentAmount(Number(e.target.value) || 1)
-                  }
-                  min={1}
-                  maxW='60px'
-                  textAlign='center'
-                  aria-label='内容量'
-                />
-                <Box px={2} minW='56px' textAlign='flex-start'>
-                  <Text fontSize='sm' color='gray.600'>
-                    {Categories.includes(product.category as Category)
-                      ? get(product.category as Category).unit
-                      : ""}
-                  </Text>
-                </Box>
               </Flex>
-
-              {/* 数量ラベル + 入力（右パネル） */}
-              <Flex mt={2} align='center' justify='flex-start'>
-                <Box minW='56px' textAlign='flex-start'>
-                  <Text fontSize='sm' color='gray.600'>
-                    数量
-                  </Text>
-                </Box>
-                <Input
-                  size='sm'
-                  type='number'
-                  value={quantity}
-                  onChange={(e) => setQuantity(Number(e.target.value) || 1)}
-                  min={1}
-                  maxW='60px'
-                  textAlign='center'
-                  aria-label='数量'
-                />
-              </Flex>
+              <Text fontSize='xl' fontWeight='bold' color='rakuten.500'>
+                {fmt.format(product.price)}
+              </Text>
             </Flex>
-          </Box>
 
-          {/* 右：操作パネル（価格 / 評価 / ボタン） */}
-          <Box w='240px' flex='flex-start'>
-            <Flex
-              direction='column'
-              justify='space-between'
-              align='center'
-              h='100%'
-            >
-              <Box alignSelf='center'>
-                <Text fontSize='2xl' fontWeight='800' color='green.600' mt={1}>
-                  {fmt.format(product.price)}
+            {/* 評価 */}
+            {(product.reviewAverage && product.reviewAverage > 0) ||
+            (product.reviewCount && product.reviewCount > 0) ? (
+              <Flex gap={1} align='center' mb={2}>
+                <Icon as={FaStar} color='yellow.400' size='sm' />
+                <Text fontSize='xs' color='gray.600'>
+                  {product.reviewAverage && product.reviewAverage > 0
+                    ? product.reviewAverage.toFixed(1)
+                    : "-"}
                 </Text>
-              </Box>
-              <Box gap={2} alignSelf='center'>
-                <Text fontSize='sm' color='gray.600' mt={1}>
-                  {product.reviewAverage ?? "-"} ({product.reviewCount ?? 0})
+                <Text fontSize='xs' color='gray.500'>
+                  ({product.reviewCount ?? 0}件)
                 </Text>
-              </Box>
+              </Flex>
+            ) : null}
 
-              <Flex gap={3} width='100%' justify='center' mt={4}>
-                {product.url ? (
+            {/* タグエリア */}
+            {product.tags && product.tags.length > 0 && (
+              <Flex gap={1} flexWrap='wrap'>
+                {product.tags.slice(0, 3).map((tag) => (
+                  <ProductTag
+                    key={tag}
+                    isPurchased={
+                      tag.includes("過去に購入") || tag.includes("購入済み")
+                    }
+                  >
+                    {tag}
+                  </ProductTag>
+                ))}
+              </Flex>
+            )}
+          </Flex>
+
+          {/* 右：数量入力、アクション */}
+          <Flex
+            direction='column'
+            gap={3}
+            minW='180px'
+            align='stretch'
+            justify='center'
+          >
+            {/* 数量・内容量入力 */}
+            <Flex direction='column' gap={2} align='stretch'>
+              <QuantityInput
+                label='内容量'
+                value={contentAmount}
+                onChange={setContentAmount}
+                unit={
+                  Categories.includes(product.category as Category)
+                    ? get(product.category as Category).unit
+                    : ""
+                }
+              />
+              <QuantityInput
+                label='数量'
+                value={quantity}
+                onChange={setQuantity}
+                unit='個'
+              />
+            </Flex>
+
+            {/* アクションボタン */}
+            <Flex direction='column' gap={2} w='full'>
+              {product.url && (
+                <Box w='full'>
                   <a
                     href={product.url}
                     target='_blank'
                     rel='noopener noreferrer'
-                    style={{ textDecoration: "none" }}
+                    style={{ textDecoration: "none", width: "100%" }}
                   >
-                    <Button size='sm' variant='outline' colorScheme='blue'>
-                      ショップで見る
+                    <Button
+                      size='xs'
+                      variant='outline'
+                      borderColor='gray.800'
+                      color='gray.800'
+                      bg='white'
+                      w='full'
+                      _hover={{
+                        bg: "gray.800",
+                        color: "white",
+                        textDecoration: "none",
+                      }}
+                    >
+                      <Icon as={FiExternalLink} mr={1} />
+                      詳細
                     </Button>
                   </a>
-                ) : (
-                  <Button size='sm' variant='outline' disabled>
-                    ショップで見る
-                  </Button>
-                )}
+                </Box>
+              )}
 
-                <Button size='sm' colorScheme='teal' onClick={handleAddToCart}>
-                  カートに追加
-                </Button>
-              </Flex>
+              <Button
+                size='sm'
+                bg='rakuten.500'
+                color='white'
+                w='full'
+                onClick={handleAddToCart}
+                fontWeight='bold'
+                _hover={{
+                  bg: "white",
+                  color: "rakuten.500",
+                  borderWidth: "1px",
+                  borderColor: "rakuten.500",
+                }}
+              >
+                <Icon as={FiShoppingCart} mr={1} />
+                カートに追加
+              </Button>
             </Flex>
-          </Box>
+          </Flex>
         </Flex>
-      </CardContent>
+      </Box>
     </CardTemplate>
   );
 }

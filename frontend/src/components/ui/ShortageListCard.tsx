@@ -81,21 +81,21 @@ export function ShortageListCard() {
   if (error) {
     return (
       <Box
-        borderWidth='1px'
-        borderRadius='xl'
-        bg='white'
-        shadow='lg'
+        border='1px solid #e5e7eb'
+        borderRadius='8px'
+        bg='#fff'
         p={4}
         w='100%'
         zIndex={5}
+        boxShadow='0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)'
       >
         <HStack mb={3} gap={2} align='center'>
-          <Icon as={FiAlertTriangle} color='red.500' />
+          <Icon as={FiAlertTriangle} color='rakuten.500' />
           <Heading as='div' size='md' fontWeight='700'>
             エラー
           </Heading>
         </HStack>
-        <Text color='red.600'>{error}</Text>
+        <Text color='rakuten.500'>{error}</Text>
       </Box>
     );
   }
@@ -106,13 +106,13 @@ export function ShortageListCard() {
 
     return (
       <Box
-        borderWidth='1px'
-        borderRadius='xl'
-        bg='white'
-        shadow='lg'
+        border='1px solid #e5e7eb'
+        borderRadius='8px'
+        bg='#fff'
         p={4}
         w='100%'
         zIndex={5}
+        boxShadow='0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)'
       >
         <HStack mb={3} gap={2} align='center'>
           <Icon as={FiAlertTriangle} color='green.500' />
@@ -131,13 +131,13 @@ export function ShortageListCard() {
 
   return (
     <Box
-      borderWidth='1px'
-      borderRadius='xl'
-      bg='white'
-      shadow='lg'
+      border='1px solid #e5e7eb'
+      borderRadius='8px'
+      bg='#fff'
       p={4}
       w='100%'
       zIndex={5}
+      boxShadow='0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)'
     >
       <HStack mb={3} gap={2} align='center'>
         <Icon as={FiAlertTriangle} color='yellow.500' />
@@ -165,7 +165,7 @@ export function ShortageListCard() {
               </HStack>
               <Box textAlign='right'>
                 <Badge
-                  bg='red.500'
+                  bg='rakuten.500'
                   color='white'
                   px={3}
                   py={1}
