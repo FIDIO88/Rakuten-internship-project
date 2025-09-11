@@ -102,8 +102,6 @@ export function FamilyCompositionCard({
       };
 
       const requirements = calculateRequiredStock(familyCounts);
-      console.log("実時計算された備蓄要件:", requirements);
-
       // 計算結果を親コンポーネントに通知
       onCalculationCompleteRef.current(requirements);
     }
@@ -113,13 +111,11 @@ export function FamilyCompositionCard({
   const fetchFamilyComposition = async () => {
     setIsLoading(true);
     try {
-      console.log("家族構成データを取得中...");
       // 初期読み込みでは401を許容
       const data = await getFamilyComposition(true);
 
       if (data) {
         // APIからデータを取得できた場合
-        console.log("取得した家族構成データ:", data);
 
         // 各値が有効な数値かチェック
         const isValidNumber = (val: unknown): val is number =>
@@ -131,11 +127,8 @@ export function FamilyCompositionCard({
         setSeniors(isValidNumber(data.seniors) ? data.seniors : 0);
         setCats(isValidNumber(data.cats) ? data.cats : 0);
         setDogs(isValidNumber(data.dogs) ? data.dogs : 0);
-
-        console.log("家族構成データの設定完了");
       } else {
         // 認証されていない場合のデフォルト値
-        console.log("認証されていないため、デフォルト値を設定");
         setAdults(2);
         setChildren(1);
         setInfants(0);
@@ -173,7 +166,6 @@ export function FamilyCompositionCard({
       };
 
       await updateFamilyComposition(composition, authFetch);
-      console.log("家族構成が正常に登録されました");
       router.push("/stock");
     } catch (error) {
       console.error("家族登録エラー:", error);

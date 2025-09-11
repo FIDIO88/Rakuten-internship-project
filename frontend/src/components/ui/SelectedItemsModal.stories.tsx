@@ -46,5 +46,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  render: (args) => <SelectedItemsModal {...args} onClose={() => {}} />,
+  args: {
+    open: true,
+    items: DUMMY_ITEMS,
+    onClose: () => {},
+  },
+  render: (args) => <SelectedItemsModal {...args} />,
 };

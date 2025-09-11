@@ -64,12 +64,6 @@ function StockSummaryCards() {
   const ctx = useStock();
   const sourceItems: StockListItem[] = ctx?.items ?? [];
 
-  // デバッグ用ログ
-  console.log("StockSummaryCards - sourceItems:", sourceItems);
-  console.log("StockSummaryCards - ctx:", ctx);
-  console.log("StockSummaryCards - isLoading:", ctx?.isLoading);
-  console.log("StockSummaryCards - error:", ctx?.error);
-
   // 常に 0 を初期値とする
   let totalCount = 0;
   let goodCount = 0;
@@ -80,9 +74,7 @@ function StockSummaryCards() {
     totalCount = sourceItems.length;
     goodCount = sourceItems.reduce((acc, it) => {
       const status = calculateStockStatus(it.expire_date);
-      console.log(
-        `Item ${it.item_id}: expire_date=${it.expire_date}, status=${status}`
-      );
+
       return status === "good" ? acc + 1 : acc;
     }, 0);
     nearExpiryCount = sourceItems.reduce(
@@ -96,13 +88,6 @@ function StockSummaryCards() {
       0
     );
   }
-
-  console.log("StockSummaryCards - 计算结果:", {
-    totalCount,
-    goodCount,
-    nearExpiryCount,
-    expiredCount,
-  });
 
   const cards = [
     { label: "総アイテム数", count: totalCount, color: "gray.700" },

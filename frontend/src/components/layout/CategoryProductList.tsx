@@ -94,8 +94,6 @@ export function CategoryProductList() {
   // 個別カテゴリの読み込み（遅延付き）
   const loadCategory = useCallback(
     async (category: Category, delay: number = 0) => {
-      console.log(`loadCategory called for ${category}`);
-
       // 既に読み込み済み、読み込み中、エラー状態の場合はスキップ
       const currentState = categoryStates[category];
       if (
@@ -103,7 +101,6 @@ export function CategoryProductList() {
         currentState?.loading ||
         currentState?.error
       ) {
-        console.log(`Category ${category} already processed, skipping`);
         return;
       }
 
@@ -112,7 +109,6 @@ export function CategoryProductList() {
         await new Promise((resolve) => setTimeout(resolve, delay));
       }
 
-      console.log(`Starting to load category: ${category}`);
       setCategoryStates((prev) => ({
         ...prev,
         [category]: { ...prev[category], loading: true, error: null },
@@ -129,9 +125,6 @@ export function CategoryProductList() {
           tags: product.tags ? sortTags(product.tags) : [],
         }));
 
-        console.log(
-          `Successfully loaded ${products.length} products for ${category}`
-        );
         setCategoryStates((prev) => ({
           ...prev,
           [category]: {

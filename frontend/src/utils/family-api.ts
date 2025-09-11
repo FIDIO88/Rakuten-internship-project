@@ -44,16 +44,11 @@ export interface FamilyComposition {
 export const getFamilyComposition = async (
   allowUnauthenticated: boolean = false
 ): Promise<FamilyComposition | null> => {
-  console.log("API呼び出し開始:", `${API_BASE_URL}/get`);
-
   const response = await fetch(`${API_BASE_URL}/get`);
-
-  console.log("APIレスポンスステータス:", response.status, response.statusText);
 
   // 認証エラーの場合の処理
   if (response.status === 401) {
     if (allowUnauthenticated) {
-      console.log("認証されていませんが、許容されています");
       return null; // 認証されていない場合はnullを返す
     } else {
       throw new Error("認証が必要です");
@@ -67,7 +62,6 @@ export const getFamilyComposition = async (
   }
 
   const apiResponse: FamilyCompositionApiResponse = await response.json();
-  console.log("APIレスポンス生データ:", apiResponse);
 
   // APIレスポンスの成功確認
   if (!apiResponse.success) {
@@ -75,7 +69,6 @@ export const getFamilyComposition = async (
   }
 
   const data = apiResponse.data;
-  console.log("APIデータ部分:", data);
 
   // API形式からフロントエンド形式に変換
   const result = {
@@ -87,7 +80,6 @@ export const getFamilyComposition = async (
     cats: data.cat_num,
   };
 
-  console.log("変換後のデータ:", result);
   return result;
 };
 
