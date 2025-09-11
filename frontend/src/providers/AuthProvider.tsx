@@ -14,6 +14,7 @@ import { parseErrorMessages } from "@/utils/parse-error-messages";
 type AuthContextType = {
   isAuthenticated: boolean;
   nickname?: string;
+  initialized: boolean;
   showAuthModal: boolean;
   // fetch の薄いラッパー。401 の場合にログインモーダルを表示し、
   // ログイン後に同じリクエストを自動でリトライします。
@@ -204,6 +205,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     () => ({
       isAuthenticated,
       nickname,
+      initialized,
       showAuthModal,
       authFetch,
       login,
@@ -215,6 +217,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [
       isAuthenticated,
       nickname,
+      initialized,
       showAuthModal,
       authFetch,
       login,
