@@ -31,7 +31,8 @@ export const StockEditModal = ({
     <Box
       position='fixed'
       inset={0}
-      bg='blackAlpha.600'
+      bg='rgba(0, 0, 0, 0.4)'
+      backdropFilter='blur(8px)'
       zIndex='overlay'
       display='flex'
       alignItems='center'
@@ -39,19 +40,32 @@ export const StockEditModal = ({
       overflowY='auto'
       px={4}
       onClick={onClose}
+      opacity={isOpen ? 1 : 0}
+      transition='all 0.2s ease-in-out'
     >
       <Box
         onClick={(e) => e.stopPropagation()}
         w='auto'
-        maxW={["90vw", "420px"]}
+        maxW={["95vw", "480px"]}
         px={4}
+        transform={isOpen ? "scale(1)" : "scale(0.95)"}
+        transition='all 0.2s ease-in-out'
       >
-        <EditItemCard
-          onDelete={onClose}
-          onSave={onSave}
-          fixedCategory={fixedCategory ?? undefined}
-          item={editingItem ?? undefined}
-        />
+        <Box
+          bg='white'
+          borderRadius='xl'
+          boxShadow='xl'
+          border='1px solid'
+          borderColor='gray.100'
+          overflow='hidden'
+        >
+          <EditItemCard
+            onDelete={onClose}
+            onSave={onSave}
+            fixedCategory={fixedCategory ?? undefined}
+            item={editingItem ?? undefined}
+          />
+        </Box>
       </Box>
     </Box>
   );

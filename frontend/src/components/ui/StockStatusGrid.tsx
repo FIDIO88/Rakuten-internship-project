@@ -21,7 +21,7 @@ function levelColors(level: StockLevel) {
     case "good":
       return { bar: "green.500", dot: "green.500" };
     case "bad":
-      return { bar: "red.500", dot: "red.500" };
+      return { bar: "rakuten.500", dot: "rakuten.500" };
     default:
       return { bar: "yellow.500", dot: "yellow.500" };
   }

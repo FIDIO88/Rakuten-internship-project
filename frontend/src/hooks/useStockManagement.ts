@@ -199,6 +199,7 @@ export const useStockManagement = () => {
     totalMembers,
     error,
     isDataLoading,
+    familyLoading,
     filteredStockStatus,
 
     // Actions

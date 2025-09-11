@@ -11,7 +11,7 @@ export const StockStatusSkeleton = () => (
             <Box w='60px' h='14px' bg='gray.200' borderRadius='md' />
             <Box w='80px' h='20px' bg='gray.200' borderRadius='md' />
           </HStack>
-          <Box flexShrink={0} w={{ base: "60vw", md: "16.666vw" }}>
+          <Box flexShrink={0} w={{ base: "120px", md: "140px" }}>
             <Box h='8px' bg='gray.200' rounded='full' />
           </Box>
         </HStack>

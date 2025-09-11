@@ -22,6 +22,7 @@ const StockManagementPage = () => {
     totalMembers,
     error,
     isDataLoading,
+    familyLoading,
     filteredStockStatus,
 
     // Actions
@@ -31,7 +32,6 @@ const StockManagementPage = () => {
     handleCloseModal,
     handleSaveItem,
   } = useStockManagement();
-
   return (
     <Box maxW='7xl' mx='auto' p={4} position='relative'>
       {/* ヘッダー */}
@@ -45,6 +45,7 @@ const StockManagementPage = () => {
       <StockPageActionBar
         familyComposition={familyComposition}
         totalMembers={totalMembers}
+        isLoading={familyLoading}
         onAddItem={handleAddItem}
       />
 

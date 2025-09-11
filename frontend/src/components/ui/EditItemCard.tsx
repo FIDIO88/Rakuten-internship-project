@@ -1,5 +1,14 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { Box, Input, Button, HStack, Text } from "@chakra-ui/react";
+import {
+  Box,
+  Input,
+  Button,
+  HStack,
+  Text,
+  Textarea,
+  IconButton,
+} from "@chakra-ui/react";
+import { FiLock, FiX } from "react-icons/fi";
 import {
   Categories,
   CategoryLabels,
@@ -121,26 +130,47 @@ export const EditItemCard: React.FC<Props> = ({
   return (
     <Box
       position='relative'
-      p={3}
+      p={6}
       bg='white'
-      borderRadius='md'
-      boxShadow='md'
       width='100%'
-      maxW={["90vw", "420px"]}
+      maxW={["95vw", "480px"]}
     >
       {/* ヘッダー: 動的タイトル */}
-      <Box mb={4} textAlign='center'>
-        <Text fontSize='lg' fontWeight='bold' color='gray.800'>
+      <Box mb={6} position='relative'>
+        <Text
+          fontSize='xl'
+          fontWeight='600'
+          color='gray.800'
+          letterSpacing='tight'
+          textAlign='center'
+        >
           {item ? "アイテム編集" : "アイテム追加"}
         </Text>
+        <IconButton
+          aria-label='閉じる'
+          variant='ghost'
+          size='sm'
+          position='absolute'
+          top='0'
+          right='0'
+          onClick={onDelete}
+          color='gray.500'
+          _hover={{
+            color: "gray.700",
+            bg: "gray.100",
+          }}
+          borderRadius='full'
+        >
+          <FiX />
+        </IconButton>
       </Box>
 
       {/* 全体は縦方向、ペアは横並び（レスポンシブで折り返す） */}
-      <Box display='flex' flexDirection='column' gap={2} alignItems='stretch'>
+      <Box display='flex' flexDirection='column' gap={4} alignItems='stretch'>
         {/* アイテム名 + カテゴリー */}
-        <Box display='flex' gap={3} flexWrap='wrap'>
-          <Box flex='1' minW='160px'>
-            <Text mb={2} fontWeight='medium'>
+        <Box display='flex' gap={4} flexWrap='wrap'>
+          <Box flex='1' minW='180px'>
+            <Text mb={3} fontWeight='500' color='gray.700' fontSize='sm'>
               アイテム名
             </Text>
             <Input
@@ -152,8 +182,15 @@ export const EditItemCard: React.FC<Props> = ({
               }}
               placeholder='例: ペットボトル'
               aria-invalid={!!errors.name}
+              borderColor='gray.200'
+              _hover={{ borderColor: "gray.300" }}
+              _focus={{
+                borderColor: "blue.400",
+                boxShadow: "0 0 0 1px #3182ce",
+              }}
+              borderRadius='lg'
             />
-            <Box minH='18px' mt={1}>
+            <Box minH='20px' mt={1}>
               {errors.name && (
                 <Text color='red.500' fontSize='xs'>
                   {errors.name}
@@ -162,21 +199,34 @@ export const EditItemCard: React.FC<Props> = ({
             </Box>
           </Box>
 
-          <Box flex='1' minW='160px'>
-            <Text mb={2} fontWeight='medium'>
+          <Box flex='1' minW='180px'>
+            <Text mb={3} fontWeight='500' color='gray.700' fontSize='sm'>
               カテゴリー
             </Text>
             {fixedCategory ? (
-              <Text
-                px={3}
-                py={2}
-                borderRadius='6px'
+              <Box
+                px={4}
+                py={3}
+                borderRadius='lg'
                 border='1px solid'
                 borderColor='gray.200'
                 bg='gray.50'
+                fontSize='sm'
+                color='gray.600'
+                display='flex'
+                alignItems='center'
+                justifyContent='space-between'
+                position='relative'
+                opacity={0.7}
               >
-                {CategoryLabels[fixedCategory]}
-              </Text>
+                <Text>{CategoryLabels[fixedCategory]}</Text>
+                <HStack gap={1} color='gray.400'>
+                  <FiLock size={12} />
+                  <Text fontSize='xs' fontWeight='500'>
+                    編集不可
+                  </Text>
+                </HStack>
+              </Box>
             ) : (
               <Box>
                 <select
@@ -188,10 +238,11 @@ export const EditItemCard: React.FC<Props> = ({
                   }}
                   style={{
                     width: "100%",
-                    padding: "8px 12px",
-                    borderRadius: 6,
+                    padding: "12px 16px",
+                    borderRadius: 12,
                     border: "1px solid #E2E8F0",
                     background: "white",
+                    fontSize: "14px",
                   }}
                   aria-invalid={!!errors.category}
                 >
@@ -203,7 +254,7 @@ export const EditItemCard: React.FC<Props> = ({
                 </select>
               </Box>
             )}
-            <Box minH='18px' mt={1}>
+            <Box minH='20px' mt={1}>
               {errors.category && (
                 <Text color='red.500' fontSize='xs'>
                   {errors.category}
@@ -214,12 +265,12 @@ export const EditItemCard: React.FC<Props> = ({
         </Box>
 
         {/* 数量 + 消費期限 */}
-        <Box display='flex' gap={3} flexWrap='wrap'>
-          <Box flex='1' minW='160px'>
-            <Text mb={2} fontWeight='medium'>
+        <Box display='flex' gap={4} flexWrap='wrap'>
+          <Box flex='1' minW='180px'>
+            <Text mb={3} fontWeight='500' color='gray.700' fontSize='sm'>
               数量
             </Text>
-            <Box display='flex' alignItems='center' gap={2}>
+            <Box display='flex' alignItems='center' gap={3}>
               <Input
                 type='number'
                 value={quantity ?? ""}
@@ -233,13 +284,25 @@ export const EditItemCard: React.FC<Props> = ({
                 }}
                 min={0}
                 aria-invalid={!!errors.quantity}
-                style={{ flex: "0 0 120px" }}
+                style={{ flex: "0 0 140px" }}
+                borderColor='gray.200'
+                _hover={{ borderColor: "gray.300" }}
+                _focus={{
+                  borderColor: "blue.400",
+                  boxShadow: "0 0 0 1px #3182ce",
+                }}
+                borderRadius='lg'
               />
-              <Text color='gray.600' whiteSpace='nowrap'>
+              <Text
+                color='gray.600'
+                whiteSpace='nowrap'
+                fontSize='sm'
+                fontWeight='500'
+              >
                 {unit}
               </Text>
             </Box>
-            <Box minH='18px' mt={1}>
+            <Box minH='20px' mt={1}>
               {errors.quantity && (
                 <Text color='red.500' fontSize='xs'>
                   {errors.quantity}
@@ -248,8 +311,8 @@ export const EditItemCard: React.FC<Props> = ({
             </Box>
           </Box>
 
-          <Box flex='1' minW='160px'>
-            <Text mb={2} fontWeight='medium'>
+          <Box flex='1' minW='180px'>
+            <Text mb={3} fontWeight='500' color='gray.700' fontSize='sm'>
               消費期限
             </Text>
             <Input
@@ -261,8 +324,15 @@ export const EditItemCard: React.FC<Props> = ({
                   setErrors((prev) => ({ ...prev, expiration: undefined }));
               }}
               aria-invalid={!!errors.expiration}
+              borderColor='gray.200'
+              _hover={{ borderColor: "gray.300" }}
+              _focus={{
+                borderColor: "blue.400",
+                boxShadow: "0 0 0 1px #3182ce",
+              }}
+              borderRadius='lg'
             />
-            <Box minH='18px' mt={1}>
+            <Box minH='20px' mt={1}>
               {errors.expiration && (
                 <Text color='red.500' fontSize='xs'>
                   {errors.expiration}
@@ -274,7 +344,7 @@ export const EditItemCard: React.FC<Props> = ({
 
         {/* 保管場所 */}
         <Box>
-          <Text mb={2} fontWeight='medium'>
+          <Text mb={3} fontWeight='500' color='gray.700' fontSize='sm'>
             保管場所
           </Text>
           <Input
@@ -286,8 +356,12 @@ export const EditItemCard: React.FC<Props> = ({
             }}
             placeholder='例: キッチン棚'
             aria-invalid={!!errors.location}
+            borderColor='gray.200'
+            _hover={{ borderColor: "gray.300" }}
+            _focus={{ borderColor: "blue.400", boxShadow: "0 0 0 1px #3182ce" }}
+            borderRadius='lg'
           />
-          <Box minH='18px' mt={1}>
+          <Box minH='20px' mt={1}>
             {errors.location && (
               <Text color='red.500' fontSize='xs'>
                 {errors.location}
@@ -298,24 +372,65 @@ export const EditItemCard: React.FC<Props> = ({
 
         {/* メモ */}
         <Box>
-          <Text mb={2} fontWeight='medium'>
+          <Text mb={3} fontWeight='500' color='gray.700' fontSize='sm'>
             メモ
           </Text>
-          <Input
-            as='textarea'
+          <Textarea
             value={memo}
             onChange={(e) => setMemo(e.target.value)}
-            placeholder='備考'
+            placeholder='備考やメモを入力してください...'
+            minH='100px'
+            maxH='200px'
+            resize='vertical'
+            borderColor='gray.200'
+            _hover={{ borderColor: "gray.300" }}
+            _focus={{ borderColor: "blue.400", boxShadow: "0 0 0 1px #3182ce" }}
+            borderRadius='lg'
+            fontSize='sm'
+            lineHeight='1.5'
+            overflowY='auto'
           />
         </Box>
 
         {children}
 
-        <HStack justify='flex-end' pt={2}>
-          <Button variant='ghost' onClick={onDelete}>
+        <HStack justify='flex-end' pt={4} gap={3}>
+          <Button
+            variant='outline'
+            onClick={onDelete}
+            size='md'
+            borderRadius='lg'
+            fontWeight='500'
+            px={6}
+            borderColor='gray.300'
+            color='gray.700'
+            bg='white'
+            _hover={{
+              bg: "gray.700",
+              color: "white",
+              borderColor: "gray.700",
+            }}
+            transition='all 0.2s'
+          >
             キャンセル
           </Button>
-          <Button colorScheme='blue' onClick={handleSave}>
+          <Button
+            variant='outline'
+            onClick={handleSave}
+            size='md'
+            borderRadius='lg'
+            fontWeight='500'
+            px={6}
+            borderColor='blue.500'
+            color='blue.500'
+            bg='white'
+            _hover={{
+              bg: "blue.500",
+              color: "white",
+              borderColor: "blue.500",
+            }}
+            transition='all 0.2s'
+          >
             {item ? "更新" : "保存"}
           </Button>
         </HStack>

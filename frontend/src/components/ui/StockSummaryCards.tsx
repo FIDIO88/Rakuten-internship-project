@@ -47,8 +47,8 @@ function StockSummaryCards() {
   const cards = [
     { label: "総アイテム数", count: totalCount, color: "gray.700" },
     { label: "良好", count: goodCount, color: "green.600" },
-    { label: "期限近", count: nearExpiryCount, color: "orange.500" },
-    { label: "期限切れ", count: expiredCount, color: "red.500" },
+    { label: "期限間近", count: nearExpiryCount, color: "yellow.500" },
+    { label: "期限切れ", count: expiredCount, color: "rakuten.500" },
   ];
 
   return (
