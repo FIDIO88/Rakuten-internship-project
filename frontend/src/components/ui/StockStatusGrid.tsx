@@ -4,6 +4,7 @@ import React from "react";
 import { Box, HStack, SimpleGrid, Text } from "@chakra-ui/react";
 import type { Category } from "@team5/params";
 import type { StockLevel } from "@/utils/calc-required-stock";
+import { CardTemplate } from "@/components/atoms";
 
 export type StockStatusItem = {
   category: Category;
@@ -40,14 +41,7 @@ export function StockStatusGrid({
           r.need > 0 ? Math.min(100, (r.current / r.need) * 100) : 100;
         const colors = levelColors(r.level);
         return (
-          <Box
-            key={r.category}
-            borderWidth='1px'
-            borderRadius='xl'
-            p={5}
-            bg='white'
-            shadow='sm'
-          >
+          <CardTemplate key={r.category} p={5}>
             <HStack align='center' justify='space-between' gap={3}>
               <HStack gap={2} align='center' minW='0' flex={1}>
                 <Box w='8px' h='8px' rounded='full' bg={colors.dot} />
@@ -77,7 +71,7 @@ export function StockStatusGrid({
                 </Box>
               </Box>
             </HStack>
-          </Box>
+          </CardTemplate>
         );
       })}
     </SimpleGrid>

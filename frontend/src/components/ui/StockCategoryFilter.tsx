@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Box, Button, Text, Heading } from "@chakra-ui/react";
+import { Box, Button, Text } from "@chakra-ui/react";
 import { Categories, CategoryLabels, type Category } from "@team5/params";
+import { CardTemplate, CardTitle } from "@/components/atoms";
 import { useDisplayCategory } from "@providers/DisplayCategoryProvider";
 import { useStock } from "@providers/StockProvider";
 import {
@@ -131,52 +132,25 @@ export function StockCategoryFilter({
 
   if (!isInitialized) {
     return (
-      <Box
-        border='1px solid #e5e7eb'
-        borderRadius='8px'
-        bg='#fff'
-        p={4}
-        mb={4}
-        boxShadow='0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)'
-      >
-        <Heading size='md' fontWeight='700' mb={3}>
-          {title}
-        </Heading>
+      <CardTemplate mb={4}>
+        <CardTitle mb={3}>{title}</CardTitle>
         <Text color='gray.600'>読み込み中...</Text>
-      </Box>
+      </CardTemplate>
     );
   }
 
   if (items.length <= 1) {
     return (
-      <Box
-        border='1px solid #e5e7eb'
-        borderRadius='8px'
-        bg='#fff'
-        p={4}
-        mb={4}
-        boxShadow='0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)'
-      >
-        <Heading size='md' fontWeight='700' mb={3}>
-          {title}
-        </Heading>
+      <CardTemplate mb={4}>
+        <CardTitle mb={3}>{title}</CardTitle>
         <Text color='gray.500'>在庫がありません</Text>
-      </Box>
+      </CardTemplate>
     );
   }
 
   return (
-    <Box
-      border='1px solid #e5e7eb'
-      borderRadius='8px'
-      bg='#fff'
-      p={4}
-      mb={4}
-      boxShadow='0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)'
-    >
-      <Heading size='md' fontWeight='700' mb={3}>
-        {title}
-      </Heading>
+    <CardTemplate mb={4}>
+      <CardTitle mb={3}>{title}</CardTitle>
       <Box display='flex' flexWrap='wrap' gap={2}>
         {items.map((c) => {
           const isActive = selected === c.key;
@@ -226,7 +200,7 @@ export function StockCategoryFilter({
           );
         })}
       </Box>
-    </Box>
+    </CardTemplate>
   );
 }
 

@@ -1,6 +1,7 @@
 import React from "react";
 import { StockProvider } from "@/providers/StockProvider";
 import { DisplayCategoryProvider } from "@/providers/DisplayCategoryProvider";
+import { Container } from "@chakra-ui/react";
 
 export default function StockLayout({
   children,
@@ -9,7 +10,11 @@ export default function StockLayout({
 }) {
   return (
     <StockProvider>
-      <DisplayCategoryProvider>{children}</DisplayCategoryProvider>
+      <DisplayCategoryProvider>
+        <Container maxW='7xl' py={6}>
+          {children}
+        </Container>
+      </DisplayCategoryProvider>
     </StockProvider>
   );
 }

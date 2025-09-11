@@ -36,6 +36,8 @@ import {
 } from "../../utils/family-api";
 import { type Category, get } from "../../../../params/category";
 import { type InventoryItem } from "@/types/inventory";
+import { CardTemplate } from "@/components/atoms";
+import { PageHeader } from "@/components/atoms";
 
 const StockManagementPage = () => {
   const [open, setOpen] = useState(false);
@@ -223,14 +225,7 @@ const StockManagementPage = () => {
   const StockStatusSkeleton = () => (
     <SimpleGrid columns={{ base: 1, md: 3 }} gap={5}>
       {Array.from({ length: 6 }).map((_, index) => (
-        <Box
-          key={index}
-          borderWidth='1px'
-          borderRadius='xl'
-          p={5}
-          bg='white'
-          shadow='sm'
-        >
+        <CardTemplate key={index} p={5}>
           <HStack align='center' justify='space-between' gap={4}>
             <HStack gap={2} align='center' minW='0'>
               <Box w='8px' h='8px' rounded='full' bg='gray.200' />
@@ -241,30 +236,27 @@ const StockManagementPage = () => {
               <Box h='8px' bg='gray.200' rounded='full' />
             </Box>
           </HStack>
-        </Box>
+        </CardTemplate>
       ))}
     </SimpleGrid>
   );
 
   return (
     <Box maxW='7xl' mx='auto' p={4} position='relative'>
-      {/* ヘッダー：タイトル左、ボタン右 */}
+      {/* ヘッダー */}
+      <PageHeader
+        title='備蓄在庫管理'
+        description='現在の備蓄状況を管理・追跡します'
+        mb={8}
+      />
+
       <Flex
         direction={{ base: "column", lg: "row" }}
         align={{ base: "stretch", lg: "center" }}
-        justify={{ base: "flex-start", lg: "space-between" }}
+        justify={{ base: "flex-start", lg: "flex-end" }}
         gap={4}
         mb={4}
       >
-        <Box>
-          <Heading as='h1' size='3xl' fontWeight='700'>
-            備蓄在庫管理
-          </Heading>
-          <Text fontSize='sm' color='gray.600' mt={1}>
-            現在の備蓄状況を管理・追跡します
-          </Text>
-        </Box>
-
         <Flex
           direction={{ base: "column", sm: "row" }}
           gap={3}

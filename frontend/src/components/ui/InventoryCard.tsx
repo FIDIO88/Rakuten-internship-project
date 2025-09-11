@@ -22,6 +22,7 @@ import {
 } from "react-icons/md";
 import { useState, useEffect } from "react";
 import type { InventoryItem, InventoryCardProps } from "@/types/inventory";
+import { CardTemplate } from "@/components/atoms";
 
 /**
  * 获取物资状态的显示文本
@@ -161,12 +162,8 @@ export const InventoryCard = ({
 
   return (
     <>
-      <Box
-        borderWidth='1px'
-        borderRadius='xl'
+      <CardTemplate
         p={6}
-        bg='white'
-        shadow='sm'
         transition='all 0.2s'
         _hover={{
           shadow: "md",
@@ -429,7 +426,7 @@ export const InventoryCard = ({
             </Box>
           )}
         </Flex>
-      </Box>
+      </CardTemplate>
 
       {/* 删除确认对话框 */}
       {showDeleteDialog && (
