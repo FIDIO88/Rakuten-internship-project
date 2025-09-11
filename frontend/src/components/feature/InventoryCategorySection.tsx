@@ -53,10 +53,10 @@ export const InventoryCategorySection = ({
         <SimpleGrid
           columns={{
             base: 1,
-            md: items.length === 1 ? 1 : 2,
-            lg: 2,
+            md: 2,
+            lg: 3,
           }}
-          gap={4}
+          gap={5}
         >
           {items.map((item) => (
             <InventoryCard

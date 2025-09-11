@@ -16,7 +16,6 @@ import {
 import {
   MdEdit,
   MdDelete,
-  MdCheckCircle,
   MdAdd,
   MdRemove,
   MdImageNotSupported,
@@ -202,7 +201,6 @@ export const InventoryCard = ({
           <VStack align='stretch' gap={3} flex='1' minW='0'>
             <HStack justify='space-between' align='flex-start'>
               <HStack gap={2} align='center'>
-                <Icon as={MdCheckCircle} w={4} h={4} color='green.500' />
                 <Text fontWeight='semibold' fontSize='md'>
                   {item.name}
                 </Text>
@@ -350,11 +348,44 @@ export const InventoryCard = ({
               )}
             </HStack>
 
-            {/* 位置和期限信息 */}
+            {/* 位置信息和操作按钮 */}
             {item.location && (
-              <Text fontSize='sm' color='gray.600'>
-                保管場所: {item.location}
-              </Text>
+              <HStack justify='space-between' align='center'>
+                <Text fontSize='sm' color='gray.600'>
+                  保管場所: {item.location}
+                </Text>
+                {/* 操作按钮 */}
+                {!readOnly && !isEditing && (
+                  <HStack gap={2}>
+                    <Button
+                      size='sm'
+                      variant='ghost'
+                      aria-label='編集'
+                      onClick={() => onEdit?.()}
+                      disabled={isLoading}
+                      color='blue.600'
+                      _hover={{ color: "blue.800", bg: "gray.50" }}
+                      h='32px'
+                      minW='32px'
+                    >
+                      <Icon as={MdEdit} w={4} h={4} />
+                    </Button>
+                    <Button
+                      size='sm'
+                      variant='ghost'
+                      aria-label='削除'
+                      onClick={() => setShowDeleteDialog(true)}
+                      disabled={isLoading}
+                      color='red.500'
+                      _hover={{ color: "red.700", bg: "gray.50" }}
+                      h='32px'
+                      minW='32px'
+                    >
+                      <Icon as={MdDelete} w={4} h={4} />
+                    </Button>
+                  </HStack>
+                )}
+              </HStack>
             )}
 
             {item.expiryDate && (
@@ -363,9 +394,9 @@ export const InventoryCard = ({
               </Text>
             )}
 
-            {/* 操作按钮 */}
-            {!readOnly && !isEditing && (
-              <HStack gap={2} pt={2}>
+            {/* 当没有保管場所时，单独显示操作按钮 */}
+            {!item.location && !readOnly && !isEditing && (
+              <HStack gap={2} pt={2} justify='flex-end'>
                 <Button
                   size='sm'
                   variant='ghost'

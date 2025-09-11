@@ -5,6 +5,11 @@ import { Box, Button, Text, Heading } from "@chakra-ui/react";
 import { Categories, CategoryLabels, type Category } from "@team5/params";
 import { useDisplayCategory } from "@providers/DisplayCategoryProvider";
 import { useStock } from "@providers/StockProvider";
+import {
+  calculateRequiredStock,
+  type FamilyCounts,
+} from "@/utils/calc-required-stock";
+import { getFamilyComposition } from "@/utils/family-api";
 
 export type CategoryFilterValue = "all" | Category;
 
@@ -26,46 +31,88 @@ export function StockCategoryFilter({
   >(null);
   const [isInitialized, setIsInitialized] = useState(false);
 
-  // 在庫があるカテゴリーを計算
+  // 在庫があるカテゴリーと必要物資のカテゴリーを計算
   useEffect(() => {
     // stockItemsがまだ読み込まれていない場合は待機
     if (!stockItems) {
       return;
     }
 
-    try {
-      // 在庫がある（stock_amount > 0）カテゴリーを抽出
-      const categoriesWithStock = new Set<Category>();
+    const calculateAvailableCategories = async () => {
+      try {
+        // 1. 在庫がある（stock_amount > 0）カテゴリーを抽出
+        const categoriesWithStock = new Set<Category>();
 
-      stockItems.forEach((item) => {
-        if (item.stock_amount > 0) {
-          categoriesWithStock.add(item.category_name);
+        stockItems.forEach(
+          (item: { stock_amount: number; category_name: Category }) => {
+            if (item.stock_amount > 0) {
+              categoriesWithStock.add(item.category_name);
+            }
+          }
+        );
+
+        // 2. 家族構成に基づいて必要な物資のカテゴリーを計算
+        const requiredCategories = new Set<Category>();
+
+        try {
+          const familyComposition = await getFamilyComposition(true); // 認証エラーを許容
+
+          if (familyComposition) {
+            const familyCounts: FamilyCounts = {
+              adults: familyComposition.adults,
+              minors: familyComposition.children,
+              toddlers: familyComposition.infants,
+              seniors: familyComposition.seniors,
+              dogs: familyComposition.dogs,
+              cats: familyComposition.cats,
+            };
+
+            const requirements = calculateRequiredStock(familyCounts);
+            requirements.forEach((req) => {
+              // categoryは英語なので、それをCategoryとして追加
+              if (Categories.includes(req.category as Category)) {
+                requiredCategories.add(req.category as Category);
+              }
+            });
+          }
+        } catch (error) {
+          console.log("家族構成の取得に失敗、在庫カテゴリーのみ表示:", error);
         }
-      });
 
-      const sortedCategories = Array.from(categoriesWithStock).sort((a, b) => {
-        // Categoriesの順序に従ってソート
-        return Categories.indexOf(a) - Categories.indexOf(b);
-      });
+        // 3. 在庫カテゴリーと必要カテゴリーを統合
+        const allRelevantCategories = new Set([
+          ...categoriesWithStock,
+          ...requiredCategories,
+        ]);
 
-      setAvailableCategories(sortedCategories);
+        const sortedCategories = Array.from(allRelevantCategories).sort(
+          (a, b) => {
+            // Categoriesの順序に従ってソート
+            return Categories.indexOf(a) - Categories.indexOf(b);
+          }
+        );
 
-      // 初期表示として在庫がある全カテゴリを設定
-      if (sortedCategories.length > 0) {
-        setDisplayCategory(sortedCategories);
-      } else {
-        // 在庫がない場合は全カテゴリを表示
+        setAvailableCategories(sortedCategories);
+
+        // 初期表示として在庫がある全カテゴリを設定
+        if (sortedCategories.length > 0) {
+          setDisplayCategory(sortedCategories);
+        } else {
+          // 在庫がない場合は全カテゴリを表示
+          setDisplayCategory(Categories);
+        }
+
+        setIsInitialized(true);
+      } catch (error) {
+        console.error("在庫カテゴリーの計算に失敗しました:", error);
+        // エラー時は全カテゴリーを表示
+        setAvailableCategories(Categories);
         setDisplayCategory(Categories);
+        setIsInitialized(true);
       }
+    };
 
-      setIsInitialized(true);
-    } catch (error) {
-      console.error("在庫カテゴリーの計算に失敗しました:", error);
-      // エラー時は全カテゴリーを表示
-      setAvailableCategories(Categories);
-      setDisplayCategory(Categories);
-      setIsInitialized(true);
-    }
+    calculateAvailableCategories();
   }, [stockItems, setDisplayCategory]);
 
   // 表示するカテゴリー項目を生成（在庫があるカテゴリーのみ）

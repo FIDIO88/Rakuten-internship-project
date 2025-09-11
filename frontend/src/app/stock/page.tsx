@@ -247,7 +247,7 @@ const StockManagementPage = () => {
   );
 
   return (
-    <Box p={4} position='relative'>
+    <Box maxW='7xl' mx='auto' p={4} position='relative'>
       {/* ヘッダー：タイトル左、ボタン右 */}
       <Flex
         direction={{ base: "column", lg: "row" }}
@@ -353,7 +353,7 @@ const StockManagementPage = () => {
             flexShrink={0}
             w={{ base: "full", sm: "auto" }}
           >
-            アイテム追加（選択可）
+            アイテム追加
           </Button>
         </Flex>
       </Flex>
@@ -400,7 +400,7 @@ const StockManagementPage = () => {
         ) : filteredStockStatus.length > 0 ? (
           <StockStatusGrid
             items={filteredStockStatus}
-            columns={{ base: 1, md: 3 }}
+            columns={{ base: 1, md: 2, lg: 3 }}
           />
         ) : (
           <Box
