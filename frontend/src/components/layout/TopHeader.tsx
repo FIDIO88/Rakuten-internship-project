@@ -1,76 +1,307 @@
 "use client";
-import React from "react";
-import Link from "next/link";
+import React, { useEffect, useRef, useState } from "react";
+import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
+import {
+  Box,
+  Flex,
+  Heading,
+  Text,
+  Link as ChakraLink,
+  Button,
+  HStack,
+  Avatar,
+} from "@chakra-ui/react";
+import { useAuth } from "@/providers/AuthProvider";
 
 export const TopHeader: React.FC = () => {
+  // useAuth に logout / signOut があれば呼び出す
+  const {
+    isAuthenticated,
+    nickname,
+    openAuthModal,
+    closeAuthModal,
+    showAuthModal,
+    logout,
+  } = useAuth();
+
+  // ローカルの簡易ポップアップ制御（ログイン済み向け）
+  const [localMenuOpen, setLocalMenuOpen] = useState(false);
   const pathname = usePathname() ?? "/";
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
+  const btnSize = { base: "sm", md: "md" } as const;
+
+  // ポップアップの外クリック検出用 ref
+  const popupRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!showAuthModal) return;
+
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target;
+      if (!(target instanceof Node)) return;
+      // popupRef が存在していて、クリック先が popup の外なら閉じる
+      if (popupRef.current && !popupRef.current.contains(target)) {
+        closeAuthModal();
+      }
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeAuthModal();
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [showAuthModal, closeAuthModal]);
+
+  // ローカルメニュー用の外クリック & Esc 閉じ対応
+  useEffect(() => {
+    if (!localMenuOpen) return;
+
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target;
+      if (!(target instanceof Node)) return;
+      if (popupRef.current && !popupRef.current.contains(target)) {
+        setLocalMenuOpen(false);
+      }
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLocalMenuOpen(false);
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [localMenuOpen]);
+
+  // ログアウト処理（Provider に実装があればそれを呼ぶ）
+  const handleLogout = () => {
+    if (typeof logout === "function") {
+      logout();
+    } else {
+      console.warn("logout not implemented in useAuth");
+    }
+    setLocalMenuOpen(false);
+  };
+
   return (
-    <header className='app-header'>
-      <div className='header-inner'>
-        <div className='brand'>
-          <Link href='/' aria-label='ホームに移動' className='logo-link'>
-            <Image
-              src='/logo/logo.png'
-              alt='ロゴ'
-              className='logo'
-              width={60}
-              height={60}
-            />
-          </Link>
-          <div>
-            <h1 className='title'>デジタル備蓄棚</h1>
-            <div className='subtitle'>Digital Stockpile Shelf</div>
-          </div>
-        </div>
-      </div>
-
-      <div className='header-divider' />
-
-      <nav className='header-nav' aria-label='メインナビゲーション'>
-        <Link
-          href='/'
-          className={`header-btn ${isActive("/") ? "active" : ""}`}
-          aria-current={isActive("/") ? "page" : undefined}
+    <Box
+      as='header'
+      bg='gray.900'
+      color='white'
+      position='static'
+      zIndex='1000'
+      px={{ base: 4, md: 6 }}
+      py={3}
+      borderBottom='1px'
+      borderColor='whiteAlpha.200'
+    >
+      <Flex
+        align='center'
+        justify={{ base: "flex-start", md: "space-between" }}
+        gap={4}
+        direction={{ base: "column", md: "row" }}
+      >
+        {/* 左: ロゴ + タイトル + ボタン群（横並び） */}
+        <Flex
+          align='center'
+          gap={3}
+          minW={0}
+          direction={{ base: "column", md: "row" }}
         >
-          準備
-        </Link>
-        <Link
-          href='/stock'
-          className={`header-btn ${isActive("/stock") ? "active" : ""}`}
-          aria-current={isActive("/stock") ? "page" : undefined}
-        >
-          備蓄管理
-        </Link>
-        <Link
-          href='/purchase'
-          className={`header-btn ${isActive("/purchase") ? "active" : ""}`}
-          aria-current={isActive("/purchase") ? "page" : undefined}
-        >
-          購入
-        </Link>
-      </nav>
+          <Flex align='center' gap={3} minW={0}>
+            <ChakraLink
+              as={NextLink}
+              href='/'
+              aria-label='ホームに移動'
+              display='inline-flex'
+              alignItems='center'
+              // フォーカス枠を表示させたくないときの設定
+              _focus={{ boxShadow: "none", outline: "none" }}
+              _focusVisible={{ boxShadow: "none", outline: "none" }}
+              _active={{ boxShadow: "none", outline: "none" }}
+            >
+              <Box boxSize='48px' flex='none' mr={2}>
+                <Image
+                  src='/logo/logo.png'
+                  alt='ロゴ'
+                  width={48}
+                  height={48}
+                  style={{ objectFit: "contain" }}
+                />
+              </Box>
+            </ChakraLink>
 
-      <style>{`
-        .app-header{ width:100%; background:#000; color:#fff; position:sticky; top:0; z-index:1000; box-sizing:border-box; padding:16px; }
-        .header-inner{ display:flex; align-items:center; justify-content:space-between; gap:24px; }
-        .brand{ display:flex; align-items:center; gap:12px; }
-        .logo{ height:60px; width:auto; object-fit:contain; }
-        .title{ margin:0; font-size:2rem; line-height:1; }
-        .subtitle{ font-size:0.75rem; opacity:0.85; }
-        .header-divider{ margin-top:12px; border-bottom:1px solid rgba(255,255,255,0.9); width:100%; }
-        .header-nav{ display:flex; gap:12px; margin-top:12px; }
-        .header-btn{ display:inline-block; padding:8px 14px; border-radius:8px; border:1px solid #fff; color:#fff; background:transparent; text-decoration:none; font-weight:500; transition: background 120ms ease, color 120ms ease, transform 80ms ease; user-select:none; }
-        .header-btn:hover{ background: rgba(255,255,255,0.12); }
-        .header-btn:active, .header-btn:focus{ background:#fff; color:#000; outline:none; }
-        .header-btn.active{ background:#fff; color:#000; }
-        @media (max-width:720px){ .header-inner{ flex-direction:column; align-items:flex-start; gap:8px; } .header-nav{ width:100%; justify-content:flex-start; gap:8px; flex-wrap:wrap; margin-top:8px; } }
-      `}</style>
-    </header>
+            <Box minW={0}>
+              <Heading
+                as='h1'
+                fontSize={{ base: "lg", md: "2xl" }} // ← ここを変更して大きさを調整
+                lineHeight='1'
+                whiteSpace='nowrap'
+                overflow='hidden'
+                textOverflow='ellipsis'
+              >
+                デジタル備蓄棚
+              </Heading>
+              <Text fontSize='xs' opacity={0.85}>
+                Emergency Stockpile Management
+              </Text>
+            </Box>
+          </Flex>
+
+          {/* ボタン群をタイトルの横に配置（小画面では下に回る） */}
+          <HStack mt={{ base: 3, md: 0 }} ml={{ base: 0, md: 2 }}>
+            <ChakraLink
+              as={NextLink}
+              href='/'
+              _hover={{ textDecoration: "none" }}
+            >
+              <Button
+                size={btnSize}
+                variant={isActive("/") ? "solid" : "ghost"}
+                bg={isActive("/") ? "white" : "transparent"}
+                color={isActive("/") ? "gray.800" : "white"}
+                borderWidth='1px'
+                minW='100px'
+                transition='background 0.18s ease'
+                _hover={{
+                  bg: isActive("/") ? "whiteAlpha.900" : "whiteAlpha.200",
+                }}
+              >
+                準備
+              </Button>
+            </ChakraLink>
+
+            <ChakraLink
+              as={NextLink}
+              href='/stock'
+              _hover={{ textDecoration: "none" }}
+            >
+              <Button
+                size={btnSize}
+                variant={isActive("/stock") ? "solid" : "ghost"}
+                bg={isActive("/stock") ? "white" : "transparent"}
+                color={isActive("/stock") ? "gray.800" : "white"}
+                borderWidth='1px'
+                minW='100px'
+                transition='background 0.18s ease'
+                _hover={{
+                  bg: isActive("/stock") ? "whiteAlpha.900" : "whiteAlpha.200",
+                }}
+              >
+                備蓄管理
+              </Button>
+            </ChakraLink>
+
+            <ChakraLink
+              as={NextLink}
+              href='/purchase'
+              _hover={{ textDecoration: "none" }}
+            >
+              <Button
+                size={btnSize}
+                variant={isActive("/purchase") ? "solid" : "ghost"}
+                bg={isActive("/purchase") ? "white" : "transparent"}
+                color={isActive("/purchase") ? "gray.800" : "white"}
+                borderWidth='1px'
+                minW='100px'
+                transition='background 0.18s ease'
+                _hover={{
+                  bg: isActive("/purchase")
+                    ? "whiteAlpha.900"
+                    : "whiteAlpha.200",
+                }}
+              >
+                購入
+              </Button>
+            </ChakraLink>
+          </HStack>
+        </Flex>
+
+        {/* 右端: アバター + 名前（未ログイン: openAuthModal を呼ぶ / ログイン: showAuthModal をトグル） */}
+        <Flex
+          align='center'
+          gap={2}
+          mt={{ base: 3, md: 0 }}
+          ml={{ base: 0, md: 4 }}
+        >
+          <Box position='relative'>
+            <Box
+              as='button'
+              aria-label='ログインメニューを開く'
+              bg='transparent'
+              border='none'
+              p={0}
+              display='inline-flex'
+              alignItems='center'
+              onClick={() => {
+                if (!isAuthenticated) {
+                  // 未ログインなら認証モーダルを開く
+                  openAuthModal();
+                } else {
+                  // ログイン済みならローカルの簡易ポップアップをトグル
+                  setLocalMenuOpen((v) => !v);
+                }
+              }}
+            >
+              <Box justifyContent='right'>
+                <Avatar.Root colorPalette='gray'>
+                  <Avatar.Fallback />
+                  <Avatar.Image src='https://bit.ly/broken-link' />
+                </Avatar.Root>
+              </Box>
+            </Box>
+
+            {/* 簡易ポップアップ（ログイン済みのとき localMenuOpen が true） */}
+            {localMenuOpen && (
+              <Box
+                ref={popupRef}
+                position='absolute'
+                top='calc(100% + 8px)' // アバターの下に表示
+                left='50%'
+                transform='translateX(-50%)' // アバター中央に揃える
+                bg='white'
+                color='gray.800'
+                borderRadius='md'
+                boxShadow='lg'
+                minW='220px'
+                p={3}
+                zIndex={1200}
+              >
+                <Text mb={2} fontSize='sm'>
+                  ユーザーメニュー
+                </Text>
+                <Button size='sm' width='100%' mb={2} onClick={handleLogout}>
+                  ログアウト
+                </Button>
+                <Button
+                  size='sm'
+                  width='100%'
+                  variant='ghost'
+                  onClick={() => setLocalMenuOpen(false)}
+                >
+                  閉じる
+                </Button>
+              </Box>
+            )}
+          </Box>
+          <Box as='span' fontSize='sm' whiteSpace='nowrap'>
+            {isAuthenticated ? (nickname ?? "ユーザー") : "ゲスト"}
+          </Box>
+        </Flex>
+      </Flex>
+    </Box>
   );
 };
