@@ -5,18 +5,18 @@ import { motion } from "framer-motion";
 import { CardTemplate, CardContent } from "@/components/atoms";
 
 /**
- * 计算方法说明组件的属性
+ * 計算方法説明コンポーネントのプロパティ
  */
 interface CalculationMethodProps {
   /**
-   * 是否显示动画效果
+   * アニメーション効果を表示するか
    * @default true
    */
   showAnimation?: boolean;
 }
 
 /**
- * 系数说明数据
+ * 係数説明データ
  */
 const multiplierExplanations = [
   {
@@ -72,7 +72,7 @@ export const CalculationMethod = ({
         </Text>
 
         <VStack gap={6} align='stretch'>
-          {/* 基本计算公式 */}
+          {/* 基本計算公式 */}
           <Box>
             <Text fontWeight='semibold' mb={3} color='gray.700'>
               📊 基本計算式
@@ -94,7 +94,7 @@ export const CalculationMethod = ({
             </Box>
           </Box>
 
-          {/* 系数说明 */}
+          {/* 係数説明 */}
           <Box>
             <Text fontWeight='semibold' mb={3} color='gray.700'>
               ⚖️ 係数の説明
@@ -194,7 +194,7 @@ export const CalculationMethod = ({
     </CardTemplate>
   );
 
-  // 如果启用动画，使用 motion 包装
+  // アニメーションが有効な場合、motion でラップ
   if (showAnimation) {
     return (
       <motion.div

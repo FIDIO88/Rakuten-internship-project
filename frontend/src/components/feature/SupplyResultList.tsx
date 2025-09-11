@@ -12,30 +12,30 @@ import type {
 } from "@/types/supply";
 
 /**
- * 主要结果展示组件的属性
+ * 備蓄結果表示コンポーネントのプロパティ
  */
 interface SupplyResultListProps {
   /**
-   * 计算后的物资列表
+   * 計算済み物資リスト
    */
   supplies: CalculatedSupply[];
   /**
-   * 家庭成员构成
+   * 家族構成
    */
   familyComposition: FamilyComposition;
   /**
-   * 总成员数
+   * 総メンバー数
    */
   totalMembers: number;
   /**
-   * 是否显示动画效果
+   * アニメーション効果を表示するか
    * @default true
    */
   showAnimation?: boolean;
 }
 
 /**
- * 获取分类对应的图标
+ * カテゴリに対応するアイコンを取得
  */
 const getCategoryIcon = (category: string): string => {
   switch (category) {
@@ -57,13 +57,13 @@ const getCategoryIcon = (category: string): string => {
     case "体温計":
       return "🌡️";
 
-    // 燃料和炊具
+    // 燃料・調理器具
     case "ガスボンベ":
       return "⛽";
     case "カセットコンロ":
       return "🔥";
 
-    // 卫生用品
+    // 衛生用品
     case "簡易トイレ":
       return "🚽";
     case "トイレットペーパー":
@@ -71,7 +71,7 @@ const getCategoryIcon = (category: string): string => {
     case "救急箱":
       return "🏥";
 
-    // 婴儿用品
+    // 乳幼児用品
     case "哺乳瓶":
       return "🍼";
     case "紙おむつ":
@@ -79,11 +79,11 @@ const getCategoryIcon = (category: string): string => {
     case "粉ミルク":
       return "🥛";
 
-    // 宠物用品
+    // ペット用品
     case "ペットフード":
       return "🐕";
 
-    // 旧分类兼容（保留）
+    // 旧カテゴリ互換性（保持）
     case "水・飲料":
       return "💧";
     case "医療・衛生":
@@ -99,7 +99,7 @@ const getCategoryIcon = (category: string): string => {
 };
 
 /**
- * 将物资按分类分组
+ * 物資をカテゴリ別にグループ化
  */
 const groupSuppliesByCategory = (
   supplies: CalculatedSupply[]
@@ -123,8 +123,8 @@ const groupSuppliesByCategory = (
 };
 
 /**
- * 物资计算结果主展示组件
- * 展示按分类组织的物资计算结果
+ * 物資計算結果メイン表示コンポーネント
+ * カテゴリ別に整理された物資計算結果を表示
  */
 export const SupplyResultList = ({
   supplies,
@@ -132,16 +132,16 @@ export const SupplyResultList = ({
   totalMembers,
   showAnimation = true,
 }: SupplyResultListProps) => {
-  // 按分类分组物资
+  // カテゴリ別に物資をグループ化
   const categorizedSupplies = groupSuppliesByCategory(supplies);
 
-  // 计算总物资项目数
+  // 総物資項目数を計算
   const totalItems = supplies.length;
 
   const content = (
     <CardTemplate w='full'>
       <CardContent>
-        {/* 概要信息 */}
+        {/* 概要情報 */}
         {totalMembers > 0 && (
           <Box
             bg='blue.50'
@@ -164,7 +164,7 @@ export const SupplyResultList = ({
           </Box>
         )}
 
-        {/* 物资列表 */}
+        {/* 物資リスト */}
         {categorizedSupplies.length > 0 ? (
           <SimpleGrid columns={{ base: 1, md: 2 }} gap={6} alignItems='start'>
             {categorizedSupplies.map((categoryData, index) => (
@@ -198,7 +198,7 @@ export const SupplyResultList = ({
     </CardTemplate>
   );
 
-  // 如果启用动画，使用 motion 包装整个组件
+  // アニメーションが有効な場合、motion で全体をラップ
   if (showAnimation) {
     return (
       <motion.div

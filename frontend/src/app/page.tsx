@@ -29,19 +29,16 @@ export default function Home() {
       dogs: 0,
       cats: 0,
     });
-  // 初期化完了状態を追加
   const [isInitialized, setIsInitialized] = useState<boolean>(false);
 
-  // 計算結果を処理する関数
   const handleCalculationComplete = useCallback(
     (requirements: CategoryRequirement[]) => {
       setCalculationResults(requirements);
-      setIsInitialized(true); // 初回計算完了をマーク
+      setIsInitialized(true);
     },
     []
   );
 
-  // 家族構成の変更を処理する関数
   const handleFamilyCompositionChange = useCallback(
     (composition: FamilyComposition) => {
       setCurrentFamilyComposition(composition);
@@ -49,14 +46,13 @@ export default function Home() {
     []
   );
 
-  // CategoryRequirement を CalculatedSupply に変換
   const convertToCalculatedSupplies = (
     requirements: CategoryRequirement[]
   ): CalculatedSupply[] => {
     return requirements.map((req) => ({
-      category: req.jpCategory, // 日本語カテゴリ名を使用
-      item: req.jpCategory, // アイテム名として使用（"全体"を除去）
-      baseAmount: 1, // 基準量
+      category: req.jpCategory,
+      item: req.jpCategory,
+      baseAmount: 1,
       unit: req.unit,
       adultMultiplier: 1,
       childMultiplier: 1,
@@ -65,7 +61,7 @@ export default function Home() {
       dogMultiplier: 1,
       catMultiplier: 1,
       description: `${req.jpCategory}の推奨備蓄量`,
-      calculatedAmount: req.need, // 計算された必要量
+      calculatedAmount: req.need,
     }));
   };
 
@@ -77,7 +73,6 @@ export default function Home() {
     currentFamilyComposition.dogs +
     currentFamilyComposition.cats;
 
-  // 家族人数が0の時は空の配列を返し、それ以外は計算結果を表示
   const calculatedSupplies =
     totalMembers > 0 && calculationResults.length > 0
       ? convertToCalculatedSupplies(calculationResults)
@@ -96,7 +91,7 @@ export default function Home() {
           </Text>
         </Box>
 
-        {/* メインコンテンツ - 左右レイアウト */}
+        {/* メインコンテンツ */}
         <Grid
           templateColumns={{ base: "1fr", lg: "320px 1fr" }}
           gap={8}
@@ -110,7 +105,7 @@ export default function Home() {
             />
           </GridItem>
 
-          {/* 右側: 結果表示と計算方法 */}
+          {/* 右側: 結果表示 */}
           <GridItem>
             <VStack align='stretch' gap={8}>
               {/* 備蓄結果リスト */}

@@ -58,7 +58,7 @@ export function FamilyCompositionCard({
 
   const { authFetch } = useAuth();
 
-  // 回调函数的ref，避免useEffect依赖问题
+  // コールバック関数のref、useEffect依存関係の問題を回避
   const onFamilyCompositionChangeRef = useRef(onFamilyCompositionChange);
   onFamilyCompositionChangeRef.current = onFamilyCompositionChange;
 
@@ -86,7 +86,7 @@ export function FamilyCompositionCard({
     }
   }, [adults, children, infants, seniors, dogs, cats, isInitialized]);
 
-  // 実時計算：数字変更時に自動的に備蓄量を計算（初期化完了後のみ）
+  // リアルタイム計算：数値変更時に自動的に備蓄量を計算（初期化完了後のみ）
   useEffect(() => {
     if (onCalculationCompleteRef.current && isInitialized) {
       // 総人数をチェック
