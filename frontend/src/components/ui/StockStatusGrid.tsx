@@ -28,10 +28,10 @@ function levelColors(level: StockLevel) {
 
 export function StockStatusGrid({
   items,
-  columns = { base: 1, md: 3 },
+  columns = { base: 1, md: 2, lg: 3 },
 }: {
   items: StockStatusItem[];
-  columns?: { base: number; md: number };
+  columns?: { base: number; md: number; lg?: number };
 }) {
   return (
     <SimpleGrid columns={columns} gap={5}>
@@ -48,17 +48,17 @@ export function StockStatusGrid({
             bg='white'
             shadow='sm'
           >
-            <HStack align='center' justify='space-between' gap={4}>
-              <HStack gap={2} align='center' minW='0'>
+            <HStack align='center' justify='space-between' gap={3}>
+              <HStack gap={2} align='center' minW='0' flex={1}>
                 <Box w='8px' h='8px' rounded='full' bg={colors.dot} />
-                <Text fontFamily='mono' fontSize='sm'>
+                <Text fontFamily='mono' fontSize='sm' whiteSpace='nowrap'>
                   {r.ratioLabel}
                 </Text>
-                <Text fontWeight='semibold' fontSize='lg' truncate>
+                <Text fontWeight='semibold' fontSize='md' truncate>
                   {r.label}
                 </Text>
               </HStack>
-              <Box flexShrink={0} w={{ base: "60vw", md: "16.666vw" }}>
+              <Box flexShrink={0} w={{ base: "120px", md: "140px" }}>
                 <Box
                   position='relative'
                   h='8px'

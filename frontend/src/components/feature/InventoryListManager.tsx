@@ -1,14 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import {
-  Box,
-  Container,
-  Text,
-  VStack,
-  Spinner,
-  Center,
-} from "@chakra-ui/react";
+import { Box, Text, VStack, Spinner, Center } from "@chakra-ui/react";
 import { InventoryCategorySection } from "./InventoryCategorySection";
 import type {
   InventoryListProps,
@@ -77,7 +70,7 @@ export const InventoryListManager = ({
   }
 
   return (
-    <Container maxW='7xl' py={6}>
+    <Box py={6}>
       <VStack align='stretch' gap={6}>
         {/* 显示所有分类 */}
         <VStack align='stretch' gap={8}>
@@ -114,6 +107,6 @@ export const InventoryListManager = ({
           )}
         </VStack>
       </VStack>
-    </Container>
+    </Box>
   );
 };
