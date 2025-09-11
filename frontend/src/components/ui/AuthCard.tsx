@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -20,7 +20,7 @@ import { FiX, FiUser, FiLock, FiMail, FiArrowRight } from "react-icons/fi";
 
 export function AuthCard() {
   const router = useRouter();
-  const { login, signup, closeAuthModal } = useAuth();
+  const { login, signup, closeAuthModal, showAuthModal } = useAuth();
   const [userName, setUserName] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [nickname, setNickname] = useState<string>("");
@@ -29,7 +29,26 @@ export function AuthCard() {
   const isNicknameRequiredError = status === "Nickname is required for sign up";
   const [mode, setMode] = useState<"in" | "up">("in");
 
+  // モーダルが開かれるたびにフォーム状態をリセット
+  useEffect(() => {
+    if (showAuthModal) {
+      setUserName("");
+      setPassword("");
+      setNickname("");
+      setStatus("");
+      setLoading(null);
+      setMode("in");
+    }
+  }, [showAuthModal]);
+
   const handleClose = () => {
+    // フォーム状態をリセット
+    setUserName("");
+    setPassword("");
+    setNickname("");
+    setStatus("");
+    setLoading(null);
+    setMode("in");
     closeAuthModal();
     router.push("/");
   };
@@ -39,10 +58,15 @@ export function AuthCard() {
     setStatus("");
     try {
       await login({ user_name: userName, password });
-      setStatus("ログインしました");
+      // ログイン成功時はフォーム状態をリセット（モーダルはlogin関数内で閉じられる）
+      setUserName("");
+      setPassword("");
+      setNickname("");
+      setStatus("");
+      setLoading(null);
+      setMode("in");
     } catch (e) {
       setStatus((e as Error).message);
-    } finally {
       setLoading(null);
     }
   };
@@ -55,10 +79,15 @@ export function AuthCard() {
         throw new Error("ニックネームを入力してください");
       }
       await signup({ user_name: userName, password, nickname });
-      setStatus("アカウントを作成しました");
+      // サインアップ成功時はフォーム状態をリセット（モーダルはsignup関数内で閉じられる）
+      setUserName("");
+      setPassword("");
+      setNickname("");
+      setStatus("");
+      setLoading(null);
+      setMode("in");
     } catch (e) {
       setStatus((e as Error).message);
-    } finally {
       setLoading(null);
     }
   };
