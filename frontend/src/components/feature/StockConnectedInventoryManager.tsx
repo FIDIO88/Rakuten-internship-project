@@ -5,7 +5,7 @@ import { StockProvider } from "@/providers/StockProvider";
 import { InventoryListManager } from "./InventoryListManager";
 import { useInventoryFromStock } from "@/hooks/useInventoryFromStock";
 import type { InventoryItem } from "@/types/inventory";
-import type { CategoryFilterValue } from "@/components/ui/CategoryFilter";
+import type { CategoryFilterValue } from "@/components/ui/StockCategoryFilter";
 
 interface StockConnectedInventoryManagerProps {
   onEditItem?: (item: InventoryItem) => void;
@@ -82,8 +82,6 @@ function ConnectedInventoryListManager({
         // 外部の編集関数が提供されている場合はそれを使用
         externalOnEditItem(item);
       } else {
-        // デフォルトの処理（ログ出力のみ）
-        console.log("編集対象:", item);
         // TODO: 編集ダイアログの実装
         // await updateItem(item.id, updates);
       }

@@ -147,11 +147,6 @@ export default function MarketCard({
       content_unit: categoryInfo.unit,
       price_per_unit: product.price,
     });
-
-    // 成功フィードバック（オプション）
-    console.log(
-      `カートに追加: ${product.name} (内容量: ${contentAmount}${categoryInfo.unit}, 数量: ${quantity}個)`
-    );
   };
 
   if (!product) {

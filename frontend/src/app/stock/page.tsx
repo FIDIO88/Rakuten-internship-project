@@ -53,6 +53,7 @@ const StockManagementPage = () => {
       cats: 0,
     }
   );
+  const [familyLoading, setFamilyLoading] = useState(true);
 
   // 获取StockProvider的实时数据和操作方法
   const { error } = useStock();
@@ -62,6 +63,7 @@ const StockManagementPage = () => {
     items: inventoryItems,
     updateItem,
     addItem,
+    isLoading: inventoryLoading,
   } = useInventoryFromStock({
     warningDays: 7,
   });
@@ -70,11 +72,17 @@ const StockManagementPage = () => {
   useEffect(() => {
     const fetchFamily = async () => {
       try {
+        setFamilyLoading(true);
         const family = await getFamilyComposition();
-        setFamilyComposition(family);
+        if (family) {
+          setFamilyComposition(family);
+        }
+        // family が null の場合は、初期値をそのまま使用
       } catch (error) {
         console.error("Failed to fetch family composition:", error);
         // 使用默认值，已在 useState 中设置
+      } finally {
+        setFamilyLoading(false);
       }
     };
 
@@ -207,6 +215,36 @@ const StockManagementPage = () => {
     selectedCategory === "all"
       ? stockStatusItems
       : stockStatusItems.filter((item) => item.category === selectedCategory);
+
+  // 全体のローディング状態を計算
+  const isDataLoading = familyLoading || inventoryLoading;
+
+  // スケルトンコンポーネント
+  const StockStatusSkeleton = () => (
+    <SimpleGrid columns={{ base: 1, md: 3 }} gap={5}>
+      {Array.from({ length: 6 }).map((_, index) => (
+        <Box
+          key={index}
+          borderWidth='1px'
+          borderRadius='xl'
+          p={5}
+          bg='white'
+          shadow='sm'
+        >
+          <HStack align='center' justify='space-between' gap={4}>
+            <HStack gap={2} align='center' minW='0'>
+              <Box w='8px' h='8px' rounded='full' bg='gray.200' />
+              <Box w='60px' h='14px' bg='gray.200' borderRadius='md' />
+              <Box w='80px' h='20px' bg='gray.200' borderRadius='md' />
+            </HStack>
+            <Box flexShrink={0} w={{ base: "60vw", md: "16.666vw" }}>
+              <Box h='8px' bg='gray.200' rounded='full' />
+            </Box>
+          </HStack>
+        </Box>
+      ))}
+    </SimpleGrid>
+  );
 
   return (
     <Box p={4} position='relative'>
@@ -353,17 +391,30 @@ const StockManagementPage = () => {
       </Box>
 
       {/* 库存状态概览 */}
-      {filteredStockStatus.length > 0 && (
-        <Box mb={6}>
-          <Heading size='md' mb={4} color='gray.700'>
-            在庫状況一覧
-          </Heading>
+      <Box mb={6}>
+        <Heading size='md' mb={4} color='gray.700'>
+          在庫状況一覧
+        </Heading>
+        {isDataLoading ? (
+          <StockStatusSkeleton />
+        ) : filteredStockStatus.length > 0 ? (
           <StockStatusGrid
             items={filteredStockStatus}
             columns={{ base: 1, md: 3 }}
           />
-        </Box>
-      )}
+        ) : (
+          <Box
+            p={8}
+            textAlign='center'
+            color='gray.500'
+            borderWidth='1px'
+            borderRadius='xl'
+            bg='gray.50'
+          >
+            <Text>在庫データがありません</Text>
+          </Box>
+        )}
+      </Box>
 
       {/* 在庫管理メインコンポーネント */}
       <Box mb={6}>

@@ -114,16 +114,6 @@ export const EditItemCard: React.FC<Props> = ({
 
     if (onSave) onSave(data);
 
-    // コンソールで変数を確認
-    console.log("Saved variables:", {
-      nameVal,
-      categoryVal,
-      quantityVal,
-      expirationVal,
-      locationVal,
-      memoVal,
-    });
-
     // 保存したらポップアップを閉じる
     onDelete?.();
   };
