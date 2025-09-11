@@ -70,7 +70,7 @@ export default function Page() {
           {/* 右側: 固定サイドバー */}
           <Box
             position='sticky'
-            top='180px'
+            top='20px'
             display='flex'
             flexDirection='column'
             gap={4}

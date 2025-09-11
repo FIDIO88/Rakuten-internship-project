@@ -23,6 +23,7 @@ export function OrderSummary({ onShowSelectedItems }: OrderSummaryProps) {
         borderRadius: 8,
         background: "#fff",
         padding: 16,
+        zIndex: 10,
       }}
     >
       <h2 style={{ fontWeight: 800, marginBottom: 12 }}>注文概要</h2>

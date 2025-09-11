@@ -12,7 +12,6 @@ import {
 } from "@chakra-ui/react";
 import { FiAlertTriangle } from "react-icons/fi";
 import { CategoryLabels, type Category } from "@team5/params";
-import { useDisplayCategory } from "@providers/DisplayCategoryProvider";
 import { useShortageData } from "@providers/ShortageDataProvider";
 import { useCart } from "@/providers/CartProvider";
 
@@ -36,7 +35,6 @@ const categoryEmoji: Partial<Record<Category, string>> = {
 };
 
 export function ShortageListCard() {
-  const { displayCategory } = useDisplayCategory();
   const { shortageItems, isLoading, error } = useShortageData();
   const { cartItems } = useCart();
 
@@ -58,12 +56,9 @@ export function ShortageListCard() {
     return contentMap;
   }, [cartItems]);
 
-  // 表示カテゴリーに基づいてフィルタリングし、カートの内容を考慮して不足量を調整
+  // カートの内容を考慮して不足量を調整（全カテゴリーを対象）
   const filteredShortageItems = useMemo(() => {
-    if (!displayCategory || displayCategory.length === 0) return [];
-
     return shortageItems
-      .filter((item) => displayCategory.includes(item.category))
       .map((item) => {
         const cartContent = cartContentByCategory[item.category] || 0;
         const adjustedShortage = Math.max(0, item.shortageAmount - cartContent);
@@ -76,10 +71,10 @@ export function ShortageListCard() {
         };
       })
       .filter((item) => item.shortageAmount > 0); // 不足が0以下の場合は除外
-  }, [shortageItems, displayCategory, cartContentByCategory]);
+  }, [shortageItems, cartContentByCategory]);
 
   // データが準備できていない場合は何も表示しない
-  if (isLoading || !displayCategory || displayCategory.length === 0) {
+  if (isLoading) {
     return null;
   }
 
@@ -92,6 +87,7 @@ export function ShortageListCard() {
         shadow='lg'
         p={4}
         w='100%'
+        zIndex={5}
       >
         <HStack mb={3} gap={2} align='center'>
           <Icon as={FiAlertTriangle} color='red.500' />
@@ -116,6 +112,7 @@ export function ShortageListCard() {
         shadow='lg'
         p={4}
         w='100%'
+        zIndex={5}
       >
         <HStack mb={3} gap={2} align='center'>
           <Icon as={FiAlertTriangle} color='green.500' />
@@ -140,6 +137,7 @@ export function ShortageListCard() {
       shadow='lg'
       p={4}
       w='100%'
+      zIndex={5}
     >
       <HStack mb={3} gap={2} align='center'>
         <Icon as={FiAlertTriangle} color='yellow.500' />
