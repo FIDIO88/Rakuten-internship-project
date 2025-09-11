@@ -37,7 +37,6 @@ export default function Home() {
     (requirements: CategoryRequirement[]) => {
       setCalculationResults(requirements);
       setIsInitialized(true); // 初回計算完了をマーク
-      console.log("計算結果を受信:", requirements);
     },
     []
   );
@@ -46,7 +45,6 @@ export default function Home() {
   const handleFamilyCompositionChange = useCallback(
     (composition: FamilyComposition) => {
       setCurrentFamilyComposition(composition);
-      console.log("家族構成が更新されました:", composition);
     },
     []
   );
