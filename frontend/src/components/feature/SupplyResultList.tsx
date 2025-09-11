@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, VStack, Text } from "@chakra-ui/react";
+import { Box, Text, SimpleGrid } from "@chakra-ui/react";
 import { motion } from "framer-motion";
 import { CategorySection } from "../ui/CategorySection";
 import type {
@@ -172,7 +172,7 @@ export const SupplyResultList = ({
 
       {/* 物资列表 */}
       {categorizedSupplies.length > 0 ? (
-        <VStack gap={8} align='stretch'>
+        <SimpleGrid columns={{ base: 1, md: 2 }} gap={6} alignItems='start'>
           {categorizedSupplies.map((categoryData, index) => (
             <CategorySection
               key={categoryData.category}
@@ -183,7 +183,7 @@ export const SupplyResultList = ({
               animationDelay={showAnimation ? index * 0.2 : 0}
             />
           ))}
-        </VStack>
+        </SimpleGrid>
       ) : (
         <Box
           bg='orange.50'

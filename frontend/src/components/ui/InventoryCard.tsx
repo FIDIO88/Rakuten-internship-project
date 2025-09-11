@@ -237,90 +237,124 @@ export const InventoryCard = ({
             </HStack>
 
             {/* 数量控制行 */}
-            <HStack gap={4} align='center'>
-              {!readOnly && isEditing ? (
-                <HStack gap={2} align='center'>
-                  <Input
-                    size='sm'
-                    value={quantity}
-                    onChange={(e) => handleQuantityChange(e.target.value)}
-                    type='number'
-                    min={0}
-                    w='80px'
-                  />
-                  <Text fontSize='sm' color='gray.600' minW='fit-content'>
-                    {item.unit}
-                  </Text>
-                </HStack>
-              ) : (
-                <HStack gap={2} align='center'>
-                  {/* 减号按钮 */}
-                  {!readOnly && (
-                    <Button
+            <HStack gap={4} align='center' justify='space-between'>
+              <HStack gap={4} align='center'>
+                {!readOnly && isEditing ? (
+                  <HStack gap={2} align='center'>
+                    <Input
                       size='sm'
-                      variant='outline'
-                      aria-label='数量を減らす'
-                      onClick={handleQuantityDecrease}
-                      disabled={isQuantityUpdating || localQuantity <= 0}
-                      h='32px'
-                      minW='32px'
-                      bg='white'
-                      borderColor='gray.200'
-                      _hover={{ bg: "gray.50" }}
-                    >
-                      <Icon as={MdRemove} w={3} h={3} color='black' />
-                    </Button>
-                  )}
+                      value={quantity}
+                      onChange={(e) => handleQuantityChange(e.target.value)}
+                      type='number'
+                      min={0}
+                      w='80px'
+                    />
+                    <Text fontSize='sm' color='gray.600' minW='fit-content'>
+                      {item.unit}
+                    </Text>
+                  </HStack>
+                ) : (
+                  <HStack gap={2} align='center'>
+                    {/* 减号按钮 */}
+                    {!readOnly && (
+                      <Button
+                        size='sm'
+                        variant='outline'
+                        aria-label='数量を減らす'
+                        onClick={handleQuantityDecrease}
+                        disabled={isQuantityUpdating || localQuantity <= 0}
+                        h='32px'
+                        minW='32px'
+                        bg='white'
+                        borderColor='gray.200'
+                        _hover={{ bg: "gray.50" }}
+                      >
+                        <Icon as={MdRemove} w={3} h={3} color='black' />
+                      </Button>
+                    )}
 
-                  {/* 数量显示 */}
-                  <Text
-                    fontWeight='medium'
-                    fontSize='sm'
-                    minW='60px'
-                    textAlign='center'
-                    cursor={!readOnly ? "pointer" : "default"}
-                    onClick={() => !readOnly && setIsEditing(true)}
+                    {/* 数量显示 */}
+                    <Text
+                      fontWeight='medium'
+                      fontSize='sm'
+                      minW='60px'
+                      textAlign='center'
+                      cursor={!readOnly ? "pointer" : "default"}
+                      onClick={() => !readOnly && setIsEditing(true)}
+                      px={2}
+                      py={1}
+                      _hover={!readOnly ? { bg: "gray.50" } : {}}
+                      borderRadius='md'
+                    >
+                      {localQuantity} {item.unit}
+                    </Text>
+
+                    {/* 加号按钮 */}
+                    {!readOnly && (
+                      <Button
+                        size='sm'
+                        variant='outline'
+                        aria-label='数量を増やす'
+                        onClick={handleQuantityIncrease}
+                        disabled={isQuantityUpdating}
+                        h='32px'
+                        minW='32px'
+                        bg='white'
+                        borderColor='gray.200'
+                        _hover={{ bg: "gray.50" }}
+                      >
+                        <Icon as={MdAdd} w={3} h={3} color='black' />
+                      </Button>
+                    )}
+                  </HStack>
+                )}
+
+                {/* 剩余天数标签 */}
+                {item.daysRemaining !== undefined && (
+                  <Badge
+                    bg='blue.100'
+                    color='blue.800'
+                    fontSize='xs'
                     px={2}
                     py={1}
-                    _hover={!readOnly ? { bg: "gray.50" } : {}}
                     borderRadius='md'
+                    fontWeight='medium'
                   >
-                    {localQuantity} {item.unit}
-                  </Text>
+                    残り{item.daysRemaining}日分
+                  </Badge>
+                )}
+              </HStack>
 
-                  {/* 加号按钮 */}
-                  {!readOnly && (
-                    <Button
-                      size='sm'
-                      variant='outline'
-                      aria-label='数量を増やす'
-                      onClick={handleQuantityIncrease}
-                      disabled={isQuantityUpdating}
-                      h='32px'
-                      minW='32px'
-                      bg='white'
-                      borderColor='gray.200'
-                      _hover={{ bg: "gray.50" }}
-                    >
-                      <Icon as={MdAdd} w={3} h={3} color='black' />
-                    </Button>
-                  )}
+              {/* 编辑和删除按钮 */}
+              {!readOnly && !isEditing && (
+                <HStack gap={1}>
+                  <Button
+                    size='sm'
+                    variant='ghost'
+                    aria-label='編集'
+                    onClick={() => onEdit?.()}
+                    disabled={isLoading}
+                    color='blue.600'
+                    _hover={{ color: "blue.800", bg: "blue.50" }}
+                    h='32px'
+                    minW='32px'
+                  >
+                    <Icon as={MdEdit} w={4} h={4} />
+                  </Button>
+                  <Button
+                    size='sm'
+                    variant='ghost'
+                    aria-label='削除'
+                    onClick={() => setShowDeleteDialog(true)}
+                    disabled={isLoading}
+                    color='red.500'
+                    _hover={{ color: "red.700", bg: "red.50" }}
+                    h='32px'
+                    minW='32px'
+                  >
+                    <Icon as={MdDelete} w={4} h={4} />
+                  </Button>
                 </HStack>
-              )}
-
-              {/* 剩余天数标签 */}
-              {item.daysRemaining !== undefined && (
-                <Badge
-                  bg='blue.100'
-                  color='blue.800'
-                  fontSize='xs'
-                  px={2}
-                  py={1}
-                  borderRadius='md'
-                  fontWeight='medium'
-                >
-                  残り{item.daysRemaining}日分
-                </Badge>
               )}
 
               {/* 编辑数量时的确认按钮 */}
@@ -348,82 +382,17 @@ export const InventoryCard = ({
               )}
             </HStack>
 
-            {/* 位置信息和操作按钮 */}
+            {/* 位置和期限信息 */}
             {item.location && (
-              <HStack justify='space-between' align='center'>
-                <Text fontSize='sm' color='gray.600'>
-                  保管場所: {item.location}
-                </Text>
-                {/* 操作按钮 */}
-                {!readOnly && !isEditing && (
-                  <HStack gap={2}>
-                    <Button
-                      size='sm'
-                      variant='ghost'
-                      aria-label='編集'
-                      onClick={() => onEdit?.()}
-                      disabled={isLoading}
-                      color='blue.600'
-                      _hover={{ color: "blue.800", bg: "gray.50" }}
-                      h='32px'
-                      minW='32px'
-                    >
-                      <Icon as={MdEdit} w={4} h={4} />
-                    </Button>
-                    <Button
-                      size='sm'
-                      variant='ghost'
-                      aria-label='削除'
-                      onClick={() => setShowDeleteDialog(true)}
-                      disabled={isLoading}
-                      color='red.500'
-                      _hover={{ color: "red.700", bg: "gray.50" }}
-                      h='32px'
-                      minW='32px'
-                    >
-                      <Icon as={MdDelete} w={4} h={4} />
-                    </Button>
-                  </HStack>
-                )}
-              </HStack>
+              <Text fontSize='sm' color='gray.600'>
+                保管場所: {item.location}
+              </Text>
             )}
 
             {item.expiryDate && (
               <Text fontSize='xs' color='gray.500'>
                 期限: {formatExpiryDate(item.expiryDate)}
               </Text>
-            )}
-
-            {/* 当没有保管場所时，单独显示操作按钮 */}
-            {!item.location && !readOnly && !isEditing && (
-              <HStack gap={2} pt={2} justify='flex-end'>
-                <Button
-                  size='sm'
-                  variant='ghost'
-                  aria-label='編集'
-                  onClick={() => onEdit?.()}
-                  disabled={isLoading}
-                  color='blue.600'
-                  _hover={{ color: "blue.800", bg: "gray.50" }}
-                  h='32px'
-                  minW='32px'
-                >
-                  <Icon as={MdEdit} w={4} h={4} />
-                </Button>
-                <Button
-                  size='sm'
-                  variant='ghost'
-                  aria-label='削除'
-                  onClick={() => setShowDeleteDialog(true)}
-                  disabled={isLoading}
-                  color='red.500'
-                  _hover={{ color: "red.700", bg: "gray.50" }}
-                  h='32px'
-                  minW='32px'
-                >
-                  <Icon as={MdDelete} w={4} h={4} />
-                </Button>
-              </HStack>
             )}
           </VStack>
 
