@@ -196,16 +196,6 @@ function ProviderBasedInventoryTest() {
     }
   };
 
-  // 物資追加ハンドラー（仮実装）
-  const handleAddItem = async () => {
-    try {
-      console.log("新規追加");
-      alert("追加機能は未実装です");
-    } catch (error) {
-      console.error("追加エラー:", error);
-    }
-  };
-
   return (
     <Container maxW='7xl' py={6}>
       <VStack align='stretch' gap={6}>
@@ -238,7 +228,6 @@ function ProviderBasedInventoryTest() {
             onQuantityChange={handleQuantityChange}
             onDeleteItem={handleDeleteItem}
             onEditItem={handleEditItem}
-            onAddItem={handleAddItem}
           />
         </Box>
 

@@ -125,13 +125,6 @@ export default function InventoryTestPage() {
     alert(`編集機能は実装予定です: ${item.name}`);
   };
 
-  // 处理添加物资
-  const handleAddItem = () => {
-    console.log("新規追加");
-    // 这里可以打开添加对话框或导航到添加页面
-    alert("新規追加機能は実装予定です");
-  };
-
   return (
     <div style={{ minHeight: "100vh", backgroundColor: "#f7fafc" }}>
       <InventoryListManager
@@ -141,7 +134,6 @@ export default function InventoryTestPage() {
         onQuantityChange={handleQuantityChange}
         onDeleteItem={handleDeleteItem}
         onEditItem={handleEditItem}
-        onAddItem={handleAddItem}
       />
     </div>
   );

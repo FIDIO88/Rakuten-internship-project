@@ -5,6 +5,12 @@ import { StockProvider } from "@/providers/StockProvider";
 import { InventoryListManager } from "./InventoryListManager";
 import { useInventoryFromStock } from "@/hooks/useInventoryFromStock";
 import type { InventoryItem } from "@/types/inventory";
+import type { CategoryFilterValue } from "@/components/ui/CategoryFilter";
+
+interface StockConnectedInventoryManagerProps {
+  onEditItem?: (item: InventoryItem) => void;
+  categoryFilter?: CategoryFilterValue;
+}
 
 /**
  * StockProvider と連携した InventoryListManager
@@ -34,11 +40,22 @@ import type { InventoryItem } from "@/types/inventory";
  *   <ConnectedInventoryListManager />
  * </StockProvider>
  */
-function ConnectedInventoryListManager() {
+function ConnectedInventoryListManager({
+  onEditItem: externalOnEditItem,
+  categoryFilter = "all",
+}: StockConnectedInventoryManagerProps = {}) {
   const { items, isLoading, error, deleteItem, updateQuantity } =
     useInventoryFromStock({
       warningDays: 7, // 7日以内で期限切れ警告
     });
+
+  // 根据分类过滤物资
+  const filteredItems = React.useMemo(() => {
+    if (categoryFilter === "all") {
+      return items;
+    }
+    return items.filter((item) => item.category === categoryFilter);
+  }, [items, categoryFilter]);
 
   // 数量変更ハンドラー
   const handleQuantityChange = async (id: string, newQuantity: number) => {
@@ -58,31 +75,20 @@ function ConnectedInventoryListManager() {
     }
   };
 
-  // 物資編集ハンドラー（仮実装）
+  // 物資編集ハンドラー
   const handleEditItem = async (item: InventoryItem) => {
     try {
-      console.log("編集対象:", item);
-      // TODO: 編集ダイアログの実装
-      // await updateItem(item.id, updates);
+      if (externalOnEditItem) {
+        // 外部の編集関数が提供されている場合はそれを使用
+        externalOnEditItem(item);
+      } else {
+        // デフォルトの処理（ログ出力のみ）
+        console.log("編集対象:", item);
+        // TODO: 編集ダイアログの実装
+        // await updateItem(item.id, updates);
+      }
     } catch (error) {
       console.error("編集エラー:", error);
-    }
-  };
-
-  // 物資追加ハンドラー（仮実装）
-  const handleAddItem = async () => {
-    try {
-      console.log("新規追加");
-      // TODO: 追加ダイアログの実装
-      // const newItem = {
-      //   name: "新しい物資",
-      //   category: "Water" as Category,
-      //   quantity: 1,
-      //   unit: "L",
-      // };
-      // await addItem(newItem);
-    } catch (error) {
-      console.error("追加エラー:", error);
     }
   };
 
@@ -98,13 +104,12 @@ function ConnectedInventoryListManager() {
 
   return (
     <InventoryListManager
-      items={items}
+      items={filteredItems}
       isLoading={isLoading}
       readOnly={false}
       onQuantityChange={handleQuantityChange}
       onDeleteItem={handleDeleteItem}
       onEditItem={handleEditItem}
-      onAddItem={handleAddItem}
     />
   );
 }
@@ -116,10 +121,16 @@ function ConnectedInventoryListManager() {
  * // 基本的な使用方法（推奨）
  * <StockConnectedInventoryManager />
  */
-export const StockConnectedInventoryManager = () => {
+export const StockConnectedInventoryManager = ({
+  onEditItem,
+  categoryFilter,
+}: StockConnectedInventoryManagerProps = {}) => {
   return (
     <StockProvider>
-      <ConnectedInventoryListManager />
+      <ConnectedInventoryListManager
+        onEditItem={onEditItem}
+        categoryFilter={categoryFilter}
+      />
     </StockProvider>
   );
 };

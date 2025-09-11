@@ -4,13 +4,10 @@ import { useMemo } from "react";
 import {
   Box,
   Container,
-  Heading,
   Text,
   VStack,
   Spinner,
   Center,
-  Button,
-  HStack,
 } from "@chakra-ui/react";
 import { InventoryCategorySection } from "./InventoryCategorySection";
 import type {
@@ -32,7 +29,6 @@ export const InventoryListManager = ({
   onQuantityChange,
   onDeleteItem,
   onEditItem,
-  onAddItem,
 }: InventoryListProps) => {
   // 将物资按分类分组
   const categorizedInventory = useMemo(() => {
@@ -83,27 +79,6 @@ export const InventoryListManager = ({
   return (
     <Container maxW='7xl' py={6}>
       <VStack align='stretch' gap={6}>
-        {/* 页面标题 */}
-        <Box>
-          <HStack justify='space-between' align='flex-start' mb={4}>
-            <VStack align='flex-start' gap={1}>
-              <Heading size='xl' color='gray.800'>
-                備蓄在庫管理
-              </Heading>
-              <Text color='gray.600' fontSize='md'>
-                現在の備蓄状況を管理・追跡します
-              </Text>
-            </VStack>
-
-            {/* 添加按钮 */}
-            {!readOnly && onAddItem && (
-              <Button colorScheme='blue' onClick={onAddItem} size='md'>
-                アイテム追加
-              </Button>
-            )}
-          </HStack>
-        </Box>
-
         {/* 显示所有分类 */}
         <VStack align='stretch' gap={8}>
           {categorizedInventory
@@ -132,18 +107,9 @@ export const InventoryListManager = ({
               <Text color='gray.500' fontSize='lg' mb={2}>
                 まだ物資が登録されていません
               </Text>
-              <Text color='gray.400' fontSize='sm' mb={4}>
-                最初の物資を追加して備蓄管理を始めましょう
+              <Text color='gray.400' fontSize='sm'>
+                物資を追加して備蓄管理を始めましょう
               </Text>
-              {!readOnly && onAddItem && (
-                <Button
-                  colorScheme='blue'
-                  variant='outline'
-                  onClick={onAddItem}
-                >
-                  アイテム追加
-                </Button>
-              )}
             </Box>
           )}
         </VStack>

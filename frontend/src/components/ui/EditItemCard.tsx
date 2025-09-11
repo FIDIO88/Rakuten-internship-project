@@ -6,6 +6,7 @@ import {
   get,
   type Category,
 } from "../../../../params/category";
+import type { InventoryItem } from "@/types/inventory";
 
 type Props = {
   onDelete?: () => void;
@@ -19,6 +20,7 @@ type Props = {
   }) => void;
   children?: React.ReactNode;
   fixedCategory?: Category | null;
+  item?: InventoryItem; // 编辑时传入的现有物资数据
 };
 
 export const EditItemCard: React.FC<Props> = ({
@@ -26,6 +28,7 @@ export const EditItemCard: React.FC<Props> = ({
   onSave,
   children,
   fixedCategory = null,
+  item, // 新增：编辑时的现有数据
 }) => {
   const [name, setName] = useState("");
   const [category, setCategory] = useState<Category>(
@@ -35,6 +38,27 @@ export const EditItemCard: React.FC<Props> = ({
   const [expiration, setExpiration] = useState("");
   const [location, setLocation] = useState("");
   const [memo, setMemo] = useState("");
+
+  // 当传入 item 时，预填充表单数据；当 item 为 null 时，重置表单
+  useEffect(() => {
+    if (item) {
+      // 编辑模式：预填充现有数据
+      setName(item.name || "");
+      setCategory(item.category);
+      setQuantity(item.quantity || null);
+      setExpiration(item.expiryDate || "");
+      setLocation(item.location || "");
+      setMemo(item.notes || "");
+    } else {
+      // 新增模式：重置表单为默认值
+      setName("");
+      setCategory(fixedCategory ?? Categories[0]);
+      setQuantity(null);
+      setExpiration("");
+      setLocation("");
+      setMemo("");
+    }
+  }, [item, fixedCategory]);
 
   useEffect(() => {
     if (fixedCategory) setCategory(fixedCategory);
@@ -114,7 +138,12 @@ export const EditItemCard: React.FC<Props> = ({
       width='100%'
       maxW={["90vw", "420px"]}
     >
-      {/* ×ボタンを削除しました */}
+      {/* ヘッダー: 動的タイトル */}
+      <Box mb={4} textAlign='center'>
+        <Text fontSize='lg' fontWeight='bold' color='gray.800'>
+          {item ? "アイテム編集" : "アイテム追加"}
+        </Text>
+      </Box>
 
       {/* 全体は縦方向、ペアは横並び（レスポンシブで折り返す） */}
       <Box display='flex' flexDirection='column' gap={2} alignItems='stretch'>
@@ -297,7 +326,7 @@ export const EditItemCard: React.FC<Props> = ({
             キャンセル
           </Button>
           <Button colorScheme='blue' onClick={handleSave}>
-            保存
+            {item ? "更新" : "保存"}
           </Button>
         </HStack>
       </Box>

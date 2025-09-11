@@ -46,11 +46,6 @@ const handleEditItem = (item: InventoryItem) => {
   alert(`${item.name}を編集します`);
 };
 
-const handleAddItem = () => {
-  console.log("新規アイテム追加");
-  alert("新規アイテム追加画面を開きます");
-};
-
 // 豊富なテストデータ
 const fullInventoryItems: InventoryItem[] = [
   // 飲料水
@@ -195,7 +190,6 @@ export const FullInventory: Story = {
     onQuantityChange: handleQuantityChange,
     onDeleteItem: handleDeleteItem,
     onEditItem: handleEditItem,
-    onAddItem: handleAddItem,
   },
   parameters: {
     docs: {
@@ -215,7 +209,6 @@ export const LimitedInventory: Story = {
     onQuantityChange: handleQuantityChange,
     onDeleteItem: handleDeleteItem,
     onEditItem: handleEditItem,
-    onAddItem: handleAddItem,
   },
   parameters: {
     docs: {
@@ -234,7 +227,6 @@ export const EmptyInventory: Story = {
     onQuantityChange: handleQuantityChange,
     onDeleteItem: handleDeleteItem,
     onEditItem: handleEditItem,
-    onAddItem: handleAddItem,
   },
   parameters: {
     docs: {
@@ -254,7 +246,6 @@ export const LoadingState: Story = {
     onQuantityChange: handleQuantityChange,
     onDeleteItem: handleDeleteItem,
     onEditItem: handleEditItem,
-    onAddItem: handleAddItem,
   },
   parameters: {
     docs: {
@@ -322,7 +313,6 @@ export const MixedStatusItems: Story = {
     onQuantityChange: handleQuantityChange,
     onDeleteItem: handleDeleteItem,
     onEditItem: handleEditItem,
-    onAddItem: handleAddItem,
   },
   parameters: {
     docs: {
