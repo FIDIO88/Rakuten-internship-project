@@ -34,7 +34,6 @@ export default function Home() {
   const handleCalculationComplete = useCallback(
     (requirements: CategoryRequirement[]) => {
       setCalculationResults(requirements);
-      console.log("計算結果を受信:", requirements);
     },
     []
   );
@@ -43,7 +42,6 @@ export default function Home() {
   const handleFamilyCompositionChange = useCallback(
     (composition: FamilyComposition) => {
       setCurrentFamilyComposition(composition);
-      console.log("家族構成が更新されました:", composition);
     },
     []
   );

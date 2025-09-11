@@ -13,6 +13,7 @@ import {
 import { calculateStockStatus } from "../../utils/stock-status";
 // StockProvider の hook を利用してプロバイダから items を取得
 import { useStock } from "@/providers/StockProvider";
+import type { StockListItem } from "@/types/stock";
 // CardTemplate コンポーネント群を利用
 
 function CardTemplate(props: BoxProps) {
@@ -59,13 +60,15 @@ function CardContent(props: BoxProps) {
   return <Box px={6} py={2} {...props} />;
 }
 
-type StockListItem = {
-  expire_date?: string | Date | null;
-};
-
 function StockSummaryCards() {
   const ctx = useStock();
   const sourceItems: StockListItem[] = ctx?.items ?? [];
+
+  // デバッグ用ログ
+  console.log("StockSummaryCards - sourceItems:", sourceItems);
+  console.log("StockSummaryCards - ctx:", ctx);
+  console.log("StockSummaryCards - isLoading:", ctx?.isLoading);
+  console.log("StockSummaryCards - error:", ctx?.error);
 
   // 常に 0 を初期値とする
   let totalCount = 0;
@@ -75,11 +78,13 @@ function StockSummaryCards() {
 
   if (sourceItems.length > 0) {
     totalCount = sourceItems.length;
-    goodCount = sourceItems.reduce(
-      (acc, it) =>
-        calculateStockStatus(it.expire_date) === "good" ? acc + 1 : acc,
-      0
-    );
+    goodCount = sourceItems.reduce((acc, it) => {
+      const status = calculateStockStatus(it.expire_date);
+      console.log(
+        `Item ${it.item_id}: expire_date=${it.expire_date}, status=${status}`
+      );
+      return status === "good" ? acc + 1 : acc;
+    }, 0);
     nearExpiryCount = sourceItems.reduce(
       (acc, it) =>
         calculateStockStatus(it.expire_date) === "expiring" ? acc + 1 : acc,
@@ -91,6 +96,13 @@ function StockSummaryCards() {
       0
     );
   }
+
+  console.log("StockSummaryCards - 计算结果:", {
+    totalCount,
+    goodCount,
+    nearExpiryCount,
+    expiredCount,
+  });
 
   const cards = [
     { label: "総アイテム数", count: totalCount, color: "gray.700" },

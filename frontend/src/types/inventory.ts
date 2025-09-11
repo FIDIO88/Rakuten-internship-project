@@ -72,8 +72,6 @@ export interface InventoryListProps {
   onDeleteItem?: (id: string) => void;
   /** 编辑物资回调 */
   onEditItem?: (item: InventoryItem) => void;
-  /** 添加物资回调 */
-  onAddItem?: () => void;
 }
 
 /**
