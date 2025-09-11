@@ -14,7 +14,7 @@ export type CategoryFilterValue = "all" | Category;
 export function PurchaseCategoryFilter() {
   const [selected, setSelected] = useState<CategoryFilterValue>("all");
   const { setDisplayCategory } = useDisplayCategory();
-  const { items: stockItems } = useStock();
+  const { items: stockItems, isLoading: isStockLoading } = useStock();
   const { authFetch, isAuthenticated } = useAuth();
   const [shortageCategories, setShortageCategories] = useState<
     Category[] | null
@@ -23,8 +23,19 @@ export function PurchaseCategoryFilter() {
 
   // 家族構成を取得して不足カテゴリーを計算
   useEffect(() => {
+    // 在庫のロード中は何もしない（フラッシュ防止）
+    if (isStockLoading) return;
+
+    // 在庫が0件の場合は、全カテゴリを不足として扱い即時初期化
+    if (Array.isArray(stockItems) && stockItems.length === 0) {
+      setShortageCategories(Categories);
+      setDisplayCategory(Categories);
+      setIsInitialized(true);
+      return;
+    }
+
     // stockItemsがまだ読み込まれていない場合は待機
-    if (!stockItems || stockItems.length === 0) {
+    if (!stockItems) {
       return;
     }
 
@@ -47,13 +58,13 @@ export function PurchaseCategoryFilter() {
           if (familyRes.status === 401) {
             return; // 認証エラーの場合は処理を中断
           }
-          throw new Error(`家族構成の取得に失敗しました: ${familyRes.status}`);
+          //throw new Error(`家族構成の取得に失敗しました: ${familyRes.status}`);
         }
 
         const familyData = await familyRes.json();
 
         if (!familyData.success) {
-          throw new Error("家族構成データの取得に失敗しました");
+          //throw new Error("家族構成データの取得に失敗しました");
         }
 
         // API形式からFamilyCounts形式に変換
@@ -87,7 +98,13 @@ export function PurchaseCategoryFilter() {
     };
 
     fetchFamilyAndCalculateShortage();
-  }, [authFetch, stockItems, setDisplayCategory, isAuthenticated]);
+  }, [
+    authFetch,
+    stockItems,
+    setDisplayCategory,
+    isAuthenticated,
+    isStockLoading,
+  ]);
 
   // 表示するカテゴリー項目を生成（不足カテゴリーのみ）
   const items: Array<{ key: CategoryFilterValue; label: string }> =

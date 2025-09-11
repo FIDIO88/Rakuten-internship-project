@@ -16,6 +16,14 @@ export { NumberField } from "./NumberField";
 // Layout Components
 export { PageHeader } from "./PageHeader";
 
+// Inventory Components
+export { InventoryStatusBadge } from "./InventoryStatusBadge";
+export { InventoryImage } from "./InventoryImage";
+
+// Display Components
+export { FamilyCompositionDisplay } from "./FamilyCompositionDisplay";
+export { ErrorDisplay } from "./ErrorDisplay";
+
 // Toast Utilities
 export {
   truncateProductName,

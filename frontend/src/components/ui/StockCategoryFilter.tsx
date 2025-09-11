@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Box, Button, Text, Heading } from "@chakra-ui/react";
+import { Box, Button, Text } from "@chakra-ui/react";
 import { Categories, CategoryLabels, type Category } from "@team5/params";
+import { CardTemplate, CardTitle } from "@/components/atoms";
 import { useDisplayCategory } from "@providers/DisplayCategoryProvider";
 import { useStock } from "@providers/StockProvider";
 import {
@@ -131,26 +132,26 @@ export function StockCategoryFilter({
 
   if (!isInitialized) {
     return (
-      <Box>
-        <Heading size='md'>{title}</Heading>
-        <Text>読み込み中...</Text>
-      </Box>
+      <CardTemplate mb={4}>
+        <CardTitle mb={3}>{title}</CardTitle>
+        <Text color='gray.600'>読み込み中...</Text>
+      </CardTemplate>
     );
   }
 
   if (items.length <= 1) {
     return (
-      <Box>
-        <Heading size='md'>{title}</Heading>
+      <CardTemplate mb={4}>
+        <CardTitle mb={3}>{title}</CardTitle>
         <Text color='gray.500'>在庫がありません</Text>
-      </Box>
+      </CardTemplate>
     );
   }
 
   return (
-    <Box>
-      <Heading size='md'>{title}</Heading>
-      <Box display='flex' flexWrap='wrap' gap={3} py={2}>
+    <CardTemplate mb={4}>
+      <CardTitle mb={3}>{title}</CardTitle>
+      <Box display='flex' flexWrap='wrap' gap={2}>
         {items.map((c) => {
           const isActive = selected === c.key;
           return (
@@ -158,25 +159,26 @@ export function StockCategoryFilter({
               key={c.key}
               size='sm'
               justifyContent='center'
-              variant={isActive ? "solid" : "outline"}
-              bg={isActive ? "black" : undefined}
-              color={isActive ? "white" : "gray.800"}
-              borderColor={isActive ? "black" : "gray.400"}
+              variant='outline'
+              bg={isActive ? "gray.800" : "white"}
+              color={isActive ? "white" : "gray.700"}
+              borderColor={isActive ? "gray.800" : "#e5e7eb"}
               px={4}
               py={2}
               h='auto'
               minH='36px'
-              minW='120px'
+              minW='100px'
               whiteSpace='nowrap'
               textAlign='center'
               flexShrink={0}
+              fontWeight='medium'
               _hover={
                 isActive
-                  ? { bg: "black", opacity: 0.9 }
+                  ? { bg: "gray.700", borderColor: "gray.700" }
                   : {
-                      bg: "gray.100",
-                      borderColor: "gray.500",
-                      color: "gray.900",
+                      bg: "gray.800",
+                      color: "white",
+                      borderColor: "gray.800",
                     }
               }
               onClick={() => {
@@ -198,7 +200,7 @@ export function StockCategoryFilter({
           );
         })}
       </Box>
-    </Box>
+    </CardTemplate>
   );
 }
 

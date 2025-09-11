@@ -269,6 +269,9 @@ export function CategoryProductList() {
 
   // 表示するカテゴリー（現在のインデックスまで）
   const visibleCategories = categoriesToShow.slice(0, currentCategoryIndex + 1);
+  if (displayCategory === undefined) {
+    return null;
+  }
 
   return (
     <>
