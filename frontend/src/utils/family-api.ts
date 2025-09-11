@@ -51,21 +51,23 @@ export const getFamilyComposition = async (
     if (allowUnauthenticated) {
       return null; // 認証されていない場合はnullを返す
     } else {
-      throw new Error("認証が必要です");
+      //throw new Error("認証が必要です");
     }
   }
 
   if (!response.ok) {
-    throw new Error(
-      `家族構成の取得に失敗しました: ${response.status} ${response.statusText}`
-    );
+    //  throw new Error(
+    //    `家族構成の取得に失敗しました: ${response.status} ${response.statusText}`
+    //);
+    return null;
   }
 
   const apiResponse: FamilyCompositionApiResponse = await response.json();
 
   // APIレスポンスの成功確認
   if (!apiResponse.success) {
-    throw new Error("API呼び出しは成功しましたが、データの取得に失敗しました");
+    //throw new Error("API呼び出しは成功しましたが、データの取得に失敗しました");
+    return null;
   }
 
   const data = apiResponse.data;

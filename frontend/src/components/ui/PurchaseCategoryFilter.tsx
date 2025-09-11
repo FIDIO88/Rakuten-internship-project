@@ -47,13 +47,13 @@ export function PurchaseCategoryFilter() {
           if (familyRes.status === 401) {
             return; // 認証エラーの場合は処理を中断
           }
-          throw new Error(`家族構成の取得に失敗しました: ${familyRes.status}`);
+          //throw new Error(`家族構成の取得に失敗しました: ${familyRes.status}`);
         }
 
         const familyData = await familyRes.json();
 
         if (!familyData.success) {
-          throw new Error("家族構成データの取得に失敗しました");
+          //throw new Error("家族構成データの取得に失敗しました");
         }
 
         // API形式からFamilyCounts形式に変換
