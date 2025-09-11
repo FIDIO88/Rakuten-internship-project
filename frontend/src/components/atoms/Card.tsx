@@ -14,6 +14,7 @@ export function CardTemplate(props: BoxProps) {
       color='inherit'
       overflow='hidden'
       boxShadow='0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)'
+      p={6}
       {...props}
     />
   );
@@ -28,10 +29,9 @@ export function CardHeader(props: FlexProps) {
     <Flex
       as='header'
       flexDirection='column'
-      px={4}
-      py={3}
       gap={1}
       align='stretch'
+      mb={4}
       {...props}
     />
   );
@@ -42,7 +42,7 @@ export function CardHeader(props: FlexProps) {
  * メインコンテンツを表示する領域
  */
 export function CardContent(props: BoxProps) {
-  return <Box px={4} py={2} {...props} />;
+  return <Box {...props} />;
 }
 
 /**

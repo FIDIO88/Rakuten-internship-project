@@ -114,7 +114,7 @@ export default function Home() {
           <GridItem>
             <VStack align='stretch' gap={8}>
               {/* 備蓄結果リスト */}
-              <Box minH={isInitialized ? "auto" : "400px"}>
+              <Box>
                 {isInitialized ? (
                   <SupplyResultList
                     supplies={calculatedSupplies}
@@ -127,10 +127,10 @@ export default function Home() {
                     w='full'
                     h='400px'
                     bg='white'
-                    shadow='md'
+                    shadow='sm'
                     border='1px solid'
                     borderColor='gray.200'
-                    rounded='md'
+                    rounded='8px'
                     p={6}
                     display='flex'
                     alignItems='center'
@@ -160,12 +160,7 @@ export default function Home() {
               </Box>
 
               {/* 計算方法説明 */}
-              <Box>
-                <Heading size='md' mb={4} color='gray.700'>
-                  計算方法
-                </Heading>
-                <CalculationMethod showAnimation={isInitialized} />
-              </Box>
+              <CalculationMethod showAnimation={isInitialized} />
             </VStack>
           </GridItem>
         </Grid>

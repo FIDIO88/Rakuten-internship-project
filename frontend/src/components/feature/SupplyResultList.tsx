@@ -3,6 +3,7 @@
 import { Box, Text, SimpleGrid } from "@chakra-ui/react";
 import { motion } from "framer-motion";
 import { CategorySection } from "../ui/CategorySection";
+import { CardTemplate, CardContent } from "@/components/atoms";
 import type {
   CalculatedSupply,
   FamilyComposition,
@@ -138,69 +139,63 @@ export const SupplyResultList = ({
   const totalItems = supplies.length;
 
   const content = (
-    <Box
-      w='full'
-      bg='white'
-      shadow='md'
-      border='1px solid'
-      borderColor='gray.200'
-      rounded='md'
-      p={6}
-    >
-      {/* 概要信息 */}
-      {totalMembers > 0 && (
-        <Box
-          bg='blue.50'
-          border='1px solid'
-          borderColor='blue.200'
-          p={4}
-          mb={6}
-          rounded='md'
-        >
-          <Text fontWeight='semibold' color='blue.800'>
-            ℹ️ {totalMembers}名の家族構成に基づいて{totalItems}
-            項目の物資を計算しました。計算結果は7日間の備蓄量です。
-          </Text>
-          <Text fontSize='sm' color='blue.600' mt={1}>
-            大人{familyComposition.adults}名、子供{familyComposition.children}
-            名、幼児{familyComposition.infants}名、高齢者
-            {familyComposition.seniors}名、 犬{familyComposition.dogs}匹、猫
-            {familyComposition.cats}匹
-          </Text>
-        </Box>
-      )}
+    <CardTemplate w='full'>
+      <CardContent>
+        {/* 概要信息 */}
+        {totalMembers > 0 && (
+          <Box
+            bg='blue.50'
+            border='1px solid'
+            borderColor='blue.200'
+            p={4}
+            mb={6}
+            rounded='md'
+          >
+            <Text fontWeight='semibold' color='blue.800'>
+              ℹ️ {totalMembers}名の家族構成に基づいて{totalItems}
+              項目の物資を計算しました。計算結果は7日間の備蓄量です。
+            </Text>
+            <Text fontSize='sm' color='blue.600' mt={1}>
+              大人{familyComposition.adults}名、子供{familyComposition.children}
+              名、幼児{familyComposition.infants}名、高齢者
+              {familyComposition.seniors}名、 犬{familyComposition.dogs}匹、猫
+              {familyComposition.cats}匹
+            </Text>
+          </Box>
+        )}
 
-      {/* 物资列表 */}
-      {categorizedSupplies.length > 0 ? (
-        <SimpleGrid columns={{ base: 1, md: 2 }} gap={6} alignItems='start'>
-          {categorizedSupplies.map((categoryData, index) => (
-            <CategorySection
-              key={categoryData.category}
-              category={categoryData.category}
-              icon={categoryData.icon}
-              supplies={categoryData.supplies}
-              showAnimation={showAnimation}
-              animationDelay={showAnimation ? index * 0.2 : 0}
-            />
-          ))}
-        </SimpleGrid>
-      ) : (
-        <Box
-          bg='orange.50'
-          border='1px solid'
-          borderColor='orange.200'
-          p={4}
-          rounded='md'
-        >
-          <Text fontWeight='semibold' color='orange.800'>
-            ⚠️ 計算結果がありません
-          </Text>
-          <Text fontSize='sm' color='orange.600' mt={1}>
-            家族構成を入力してください
-          </Text>
-        </Box>
-      )}
-    </Box>
+        {/* 物资列表 */}
+        {categorizedSupplies.length > 0 ? (
+          <SimpleGrid columns={{ base: 1, md: 2 }} gap={6} alignItems='start'>
+            {categorizedSupplies.map((categoryData, index) => (
+              <CategorySection
+                key={categoryData.category}
+                category={categoryData.category}
+                icon={categoryData.icon}
+                supplies={categoryData.supplies}
+                showAnimation={showAnimation}
+                animationDelay={showAnimation ? index * 0.2 : 0}
+              />
+            ))}
+          </SimpleGrid>
+        ) : (
+          <Box
+            bg='orange.50'
+            border='1px solid'
+            borderColor='orange.200'
+            p={4}
+            rounded='md'
+          >
+            <Text fontWeight='semibold' color='orange.800'>
+              ⚠️ 計算結果がありません
+            </Text>
+            <Text fontSize='sm' color='orange.600' mt={1}>
+              家族構成を入力してください
+            </Text>
+          </Box>
+        )}
+      </CardContent>
+    </CardTemplate>
   );
 
   // 如果启用动画，使用 motion 包装整个组件

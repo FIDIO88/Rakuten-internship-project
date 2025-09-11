@@ -32,11 +32,13 @@ export const SupplyCard = ({
 }: SupplyCardProps) => {
   const cardContent = (
     <Box
-      bg='gray.100'
-      rounded='md'
+      bg='gray.50'
+      rounded='8px'
       p={4}
+      border='1px solid'
+      borderColor='gray.200'
       _hover={{
-        bg: "gray.200",
+        bg: "gray.100",
         transition: "background-color 0.2s",
       }}
       cursor='default'
