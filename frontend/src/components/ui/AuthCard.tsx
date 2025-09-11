@@ -1,9 +1,13 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { useAuth } from "@/providers/AuthProvider";
+import {
+  showAuthErrorToast,
+  showAuthSuccessToast,
+} from "@/utils/parse-error-messages";
 import {
   Box,
   Button,
@@ -65,9 +69,12 @@ export function AuthCard() {
       setStatus("");
       setLoading(null);
       setMode("in");
+      showAuthSuccessToast("ログイン成功", "デジタル備蓄棚へようこそ！");
     } catch (e) {
-      setStatus((e as Error).message);
+      const errorMessage = (e as Error).message;
+      setStatus(errorMessage);
       setLoading(null);
+      showAuthErrorToast("ログインエラー", [errorMessage]);
     }
   };
 
@@ -76,7 +83,11 @@ export function AuthCard() {
     setStatus("");
     try {
       if (!nickname.trim()) {
-        throw new Error("ニックネームを入力してください");
+        const errorMessage = "ニックネームを入力してください";
+        setStatus(errorMessage);
+        setLoading(null);
+        showAuthErrorToast("入力エラー", [errorMessage]);
+        return;
       }
       await signup({ user_name: userName, password, nickname });
       // サインアップ成功時はフォーム状態をリセット（モーダルはsignup関数内で閉じられる）
@@ -86,9 +97,12 @@ export function AuthCard() {
       setStatus("");
       setLoading(null);
       setMode("in");
+      showAuthSuccessToast("アカウント作成成功", "デジタル備蓄棚へようこそ！");
     } catch (e) {
-      setStatus((e as Error).message);
+      const errorMessage = (e as Error).message;
+      setStatus(errorMessage);
       setLoading(null);
+      showAuthErrorToast("アカウント作成エラー", [errorMessage]);
     }
   };
 
@@ -222,278 +236,299 @@ export function AuthCard() {
           >
             {/* ログインフォーム */}
             <Box width='50%' px='4px'>
-              <Stack gap='24px' width='100%'>
-                <Field.Root width='100%'>
-                  <Field.Label
-                    fontSize='md'
-                    fontWeight='700'
-                    color='gray.800'
-                    mb='8px'
-                  >
-                    ユーザー名
-                  </Field.Label>
-                  <Box position='relative' width='100%'>
-                    <Input
-                      value={userName}
-                      onChange={(e) => setUserName(e.target.value)}
-                      placeholder='例: yamada_taro'
-                      pl='50px'
-                      h='56px'
-                      borderColor='gray.300'
-                      borderWidth='2px'
-                      _hover={{ borderColor: "gray.400" }}
-                      _focus={{
-                        borderColor: "blue.500",
-                        boxShadow: "0 0 0 3px rgba(59, 130, 246, 0.1)",
-                      }}
-                      borderRadius='xl'
+              <form
+                onSubmit={(e: FormEvent<HTMLFormElement>) => {
+                  e.preventDefault();
+                  if (loading !== null) return;
+                  void handleSignIn();
+                }}
+              >
+                <Stack gap='24px' width='100%'>
+                  <Field.Root width='100%'>
+                    <Field.Label
                       fontSize='md'
-                      bg='white'
-                      width='100%'
-                    />
-                    <Box
-                      position='absolute'
-                      left='16px'
-                      top='50%'
-                      transform='translateY(-50%)'
-                      color='gray.500'
+                      fontWeight='700'
+                      color='gray.800'
+                      mb='8px'
                     >
-                      <FiUser size={20} />
+                      ユーザー名
+                    </Field.Label>
+                    <Box position='relative' width='100%'>
+                      <Input
+                        required
+                        value={userName}
+                        onChange={(e) => setUserName(e.target.value)}
+                        placeholder='例: yamada_taro'
+                        pl='50px'
+                        h='56px'
+                        borderColor='gray.300'
+                        borderWidth='2px'
+                        _hover={{ borderColor: "gray.400" }}
+                        _focus={{
+                          borderColor: "blue.500",
+                          boxShadow: "0 0 0 3px rgba(59, 130, 246, 0.1)",
+                        }}
+                        borderRadius='xl'
+                        fontSize='md'
+                        bg='white'
+                        width='100%'
+                      />
+                      <Box
+                        position='absolute'
+                        left='16px'
+                        top='50%'
+                        transform='translateY(-50%)'
+                        color='gray.500'
+                      >
+                        <FiUser size={20} />
+                      </Box>
                     </Box>
-                  </Box>
-                </Field.Root>
+                  </Field.Root>
 
-                <Field.Root width='100%'>
-                  <Field.Label
-                    fontSize='md'
-                    fontWeight='700'
-                    color='gray.800'
-                    mb='8px'
-                  >
-                    パスワード
-                  </Field.Label>
-                  <Box position='relative' width='100%'>
-                    <Input
-                      type='password'
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder='8文字以上の安全なパスワード'
-                      pl='50px'
-                      h='56px'
-                      borderColor='gray.300'
-                      borderWidth='2px'
-                      _hover={{ borderColor: "gray.400" }}
-                      _focus={{
-                        borderColor: "blue.500",
-                        boxShadow: "0 0 0 3px rgba(59, 130, 246, 0.1)",
-                      }}
-                      borderRadius='xl'
+                  <Field.Root width='100%'>
+                    <Field.Label
                       fontSize='md'
-                      bg='white'
-                      width='100%'
-                    />
-                    <Box
-                      position='absolute'
-                      left='16px'
-                      top='50%'
-                      transform='translateY(-50%)'
-                      color='gray.500'
+                      fontWeight='700'
+                      color='gray.800'
+                      mb='8px'
                     >
-                      <FiLock size={20} />
+                      パスワード
+                    </Field.Label>
+                    <Box position='relative' width='100%'>
+                      <Input
+                        type='password'
+                        required
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder='8文字以上の安全なパスワード'
+                        pl='50px'
+                        h='56px'
+                        borderColor='gray.300'
+                        borderWidth='2px'
+                        _hover={{ borderColor: "gray.400" }}
+                        _focus={{
+                          borderColor: "blue.500",
+                          boxShadow: "0 0 0 3px rgba(59, 130, 246, 0.1)",
+                        }}
+                        borderRadius='xl'
+                        fontSize='md'
+                        bg='white'
+                        width='100%'
+                      />
+                      <Box
+                        position='absolute'
+                        left='16px'
+                        top='50%'
+                        transform='translateY(-50%)'
+                        color='gray.500'
+                      >
+                        <FiLock size={20} />
+                      </Box>
                     </Box>
-                  </Box>
-                </Field.Root>
+                  </Field.Root>
 
-                {/* ログインボタン */}
-                <Box mt='32px' width='100%'>
-                  <Button
-                    colorPalette='blue'
-                    onClick={handleSignIn}
-                    disabled={loading !== null}
-                    width='100%'
-                    h='56px'
-                    fontSize='md'
-                    fontWeight='700'
-                    borderRadius='xl'
-                    bg='blue.600'
-                    _hover={{
-                      bg: "blue.700",
-                      transform: "translateY(-2px)",
-                      boxShadow: "xl",
-                    }}
-                    _active={{
-                      transform: "translateY(0)",
-                    }}
-                    transition='all 0.2s'
-                  >
-                    <HStack gap='8px' justify='center' align='center'>
-                      <Text>
-                        {loading === "in" ? "ログイン中..." : "ログイン"}
-                      </Text>
-                      {!loading && <FiArrowRight />}
-                    </HStack>
-                  </Button>
-                </Box>
-              </Stack>
+                  {/* ログインボタン */}
+                  <Box mt='32px' width='100%'>
+                    <Button
+                      type='submit'
+                      colorPalette='blue'
+                      disabled={loading !== null}
+                      width='100%'
+                      h='56px'
+                      fontSize='md'
+                      fontWeight='700'
+                      borderRadius='xl'
+                      bg='blue.600'
+                      _hover={{
+                        bg: "blue.700",
+                        transform: "translateY(-2px)",
+                        boxShadow: "xl",
+                      }}
+                      _active={{
+                        transform: "translateY(0)",
+                      }}
+                      transition='all 0.2s'
+                    >
+                      <HStack gap='8px' justify='center' align='center'>
+                        <Text>
+                          {loading === "in" ? "ログイン中..." : "ログイン"}
+                        </Text>
+                        {!loading && <FiArrowRight />}
+                      </HStack>
+                    </Button>
+                  </Box>
+                </Stack>
+              </form>
             </Box>
 
             {/* 新規登録フォーム */}
             <Box width='50%' px='4px'>
-              <Stack gap='24px' width='100%'>
-                <Field.Root width='100%'>
-                  <Field.Label
-                    fontSize='md'
-                    fontWeight='700'
-                    color='gray.800'
-                    mb='8px'
-                  >
-                    ユーザー名
-                  </Field.Label>
-                  <Box position='relative' width='100%'>
-                    <Input
-                      value={userName}
-                      onChange={(e) => setUserName(e.target.value)}
-                      placeholder='例: yamada_taro'
-                      pl='50px'
-                      h='56px'
-                      borderColor='gray.300'
-                      borderWidth='2px'
-                      _hover={{ borderColor: "gray.400" }}
-                      _focus={{
-                        borderColor: "blue.500",
-                        boxShadow: "0 0 0 3px rgba(59, 130, 246, 0.1)",
-                      }}
-                      borderRadius='xl'
+              <form
+                onSubmit={(e: FormEvent<HTMLFormElement>) => {
+                  e.preventDefault();
+                  if (loading !== null) return;
+                  void handleSignUp();
+                }}
+              >
+                <Stack gap='24px' width='100%'>
+                  <Field.Root width='100%'>
+                    <Field.Label
                       fontSize='md'
-                      bg='white'
-                      width='100%'
-                    />
-                    <Box
-                      position='absolute'
-                      left='16px'
-                      top='50%'
-                      transform='translateY(-50%)'
-                      color='gray.500'
+                      fontWeight='700'
+                      color='gray.800'
+                      mb='8px'
                     >
-                      <FiUser size={20} />
+                      ユーザー名
+                    </Field.Label>
+                    <Box position='relative' width='100%'>
+                      <Input
+                        required
+                        value={userName}
+                        onChange={(e) => setUserName(e.target.value)}
+                        placeholder='例: yamada_taro'
+                        pl='50px'
+                        h='56px'
+                        borderColor='gray.300'
+                        borderWidth='2px'
+                        _hover={{ borderColor: "gray.400" }}
+                        _focus={{
+                          borderColor: "blue.500",
+                          boxShadow: "0 0 0 3px rgba(59, 130, 246, 0.1)",
+                        }}
+                        borderRadius='xl'
+                        fontSize='md'
+                        bg='white'
+                        width='100%'
+                      />
+                      <Box
+                        position='absolute'
+                        left='16px'
+                        top='50%'
+                        transform='translateY(-50%)'
+                        color='gray.500'
+                      >
+                        <FiUser size={20} />
+                      </Box>
                     </Box>
-                  </Box>
-                </Field.Root>
+                  </Field.Root>
 
-                <Field.Root width='100%'>
-                  <Field.Label
-                    fontSize='md'
-                    fontWeight='700'
-                    color='gray.800'
-                    mb='8px'
-                  >
-                    パスワード
-                  </Field.Label>
-                  <Box position='relative' width='100%'>
-                    <Input
-                      type='password'
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder='8文字以上の安全なパスワード'
-                      pl='50px'
-                      h='56px'
-                      borderColor='gray.300'
-                      borderWidth='2px'
-                      _hover={{ borderColor: "gray.400" }}
-                      _focus={{
-                        borderColor: "blue.500",
-                        boxShadow: "0 0 0 3px rgba(59, 130, 246, 0.1)",
-                      }}
-                      borderRadius='xl'
+                  <Field.Root width='100%'>
+                    <Field.Label
                       fontSize='md'
-                      bg='white'
-                      width='100%'
-                    />
-                    <Box
-                      position='absolute'
-                      left='16px'
-                      top='50%'
-                      transform='translateY(-50%)'
-                      color='gray.500'
+                      fontWeight='700'
+                      color='gray.800'
+                      mb='8px'
                     >
-                      <FiLock size={20} />
+                      パスワード
+                    </Field.Label>
+                    <Box position='relative' width='100%'>
+                      <Input
+                        type='password'
+                        required
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder='8文字以上の安全なパスワード'
+                        pl='50px'
+                        h='56px'
+                        borderColor='gray.300'
+                        borderWidth='2px'
+                        _hover={{ borderColor: "gray.400" }}
+                        _focus={{
+                          borderColor: "blue.500",
+                          boxShadow: "0 0 0 3px rgba(59, 130, 246, 0.1)",
+                        }}
+                        borderRadius='xl'
+                        fontSize='md'
+                        bg='white'
+                        width='100%'
+                      />
+                      <Box
+                        position='absolute'
+                        left='16px'
+                        top='50%'
+                        transform='translateY(-50%)'
+                        color='gray.500'
+                      >
+                        <FiLock size={20} />
+                      </Box>
                     </Box>
-                  </Box>
-                </Field.Root>
+                  </Field.Root>
 
-                <Field.Root width='100%'>
-                  <Field.Label
-                    fontSize='md'
-                    fontWeight='700'
-                    color='gray.800'
-                    mb='8px'
-                  >
-                    ニックネーム
-                  </Field.Label>
-                  <Box position='relative' width='100%'>
-                    <Input
-                      value={nickname}
-                      onChange={(e) => setNickname(e.target.value)}
-                      placeholder='例: 山田太郎'
-                      pl='50px'
-                      h='56px'
-                      borderColor='gray.300'
-                      borderWidth='2px'
-                      _hover={{ borderColor: "gray.400" }}
-                      _focus={{
-                        borderColor: "blue.500",
-                        boxShadow: "0 0 0 3px rgba(59, 130, 246, 0.1)",
-                      }}
-                      borderRadius='xl'
+                  <Field.Root width='100%'>
+                    <Field.Label
                       fontSize='md'
-                      bg='white'
-                      width='100%'
-                    />
-                    <Box
-                      position='absolute'
-                      left='16px'
-                      top='50%'
-                      transform='translateY(-50%)'
-                      color='gray.500'
+                      fontWeight='700'
+                      color='gray.800'
+                      mb='8px'
                     >
-                      <FiMail size={20} />
+                      ニックネーム
+                    </Field.Label>
+                    <Box position='relative' width='100%'>
+                      <Input
+                        required
+                        value={nickname}
+                        onChange={(e) => setNickname(e.target.value)}
+                        placeholder='例: 山田太郎'
+                        pl='50px'
+                        h='56px'
+                        borderColor='gray.300'
+                        borderWidth='2px'
+                        _hover={{ borderColor: "gray.400" }}
+                        _focus={{
+                          borderColor: "blue.500",
+                          boxShadow: "0 0 0 3px rgba(59, 130, 246, 0.1)",
+                        }}
+                        borderRadius='xl'
+                        fontSize='md'
+                        bg='white'
+                        width='100%'
+                      />
+                      <Box
+                        position='absolute'
+                        left='16px'
+                        top='50%'
+                        transform='translateY(-50%)'
+                        color='gray.500'
+                      >
+                        <FiMail size={20} />
+                      </Box>
                     </Box>
-                  </Box>
-                </Field.Root>
+                  </Field.Root>
 
-                {/* 新規登録ボタン */}
-                <Box mt='8px' width='100%'>
-                  <Button
-                    colorPalette='blue'
-                    onClick={handleSignUp}
-                    disabled={loading !== null}
-                    width='100%'
-                    h='56px'
-                    fontSize='md'
-                    fontWeight='700'
-                    borderRadius='xl'
-                    bg='blue.600'
-                    _hover={{
-                      bg: "blue.700",
-                      transform: "translateY(-2px)",
-                      boxShadow: "xl",
-                    }}
-                    _active={{
-                      transform: "translateY(0)",
-                    }}
-                    transition='all 0.2s'
-                  >
-                    <HStack gap='8px' justify='center' align='center'>
-                      <Text>
-                        {loading === "up"
-                          ? "アカウント作成中..."
-                          : "アカウントを作成"}
-                      </Text>
-                      {!loading && <FiArrowRight />}
-                    </HStack>
-                  </Button>
-                </Box>
-              </Stack>
+                  {/* 新規登録ボタン */}
+                  <Box mt='8px' width='100%'>
+                    <Button
+                      type='submit'
+                      colorPalette='blue'
+                      disabled={loading !== null}
+                      width='100%'
+                      h='56px'
+                      fontSize='md'
+                      fontWeight='700'
+                      borderRadius='xl'
+                      bg='blue.600'
+                      _hover={{
+                        bg: "blue.700",
+                        transform: "translateY(-2px)",
+                        boxShadow: "xl",
+                      }}
+                      _active={{
+                        transform: "translateY(0)",
+                      }}
+                      transition='all 0.2s'
+                    >
+                      <HStack gap='8px' justify='center' align='center'>
+                        <Text>
+                          {loading === "up"
+                            ? "アカウント作成中..."
+                            : "アカウントを作成"}
+                        </Text>
+                        {!loading && <FiArrowRight />}
+                      </HStack>
+                    </Button>
+                  </Box>
+                </Stack>
+              </form>
             </Box>
           </motion.div>
         </Box>

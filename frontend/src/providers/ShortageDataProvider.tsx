@@ -31,7 +31,7 @@ export function ShortageDataProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const { items: stockItems } = useStock();
+  const { items: stockItems, isLoading: stockIsLoading } = useStock();
   const { authFetch, isAuthenticated } = useAuth();
   const [shortageItems, setShortageItems] = useState<ShortageItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -41,9 +41,7 @@ export function ShortageDataProvider({
     const calculateShortageItems = async () => {
       try {
         // stockItemsがまだ読み込まれていない場合は何もしない
-        if (!stockItems || stockItems.length === 0) {
-          return;
-        }
+        if (stockIsLoading) return;
 
         // 認証されていない場合は処理をスキップ
         if (!isAuthenticated) {
@@ -115,7 +113,7 @@ export function ShortageDataProvider({
     };
 
     calculateShortageItems();
-  }, [authFetch, stockItems, isAuthenticated]);
+  }, [authFetch, stockItems, isAuthenticated, stockIsLoading]);
 
   return (
     <ShortageDataContext.Provider value={{ shortageItems, isLoading, error }}>
