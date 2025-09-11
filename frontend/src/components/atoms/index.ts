@@ -20,6 +20,10 @@ export { PageHeader } from "./PageHeader";
 export { InventoryStatusBadge } from "./InventoryStatusBadge";
 export { InventoryImage } from "./InventoryImage";
 
+// Display Components
+export { FamilyCompositionDisplay } from "./FamilyCompositionDisplay";
+export { ErrorDisplay } from "./ErrorDisplay";
+
 // Toast Utilities
 export {
   truncateProductName,
