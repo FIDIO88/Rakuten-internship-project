@@ -55,16 +55,12 @@ export function ShortageListCard() {
   if (error) {
     return (
       <Box
-        position='fixed'
-        top='170px'
-        right='10px'
-        zIndex={1000}
         borderWidth='1px'
         borderRadius='xl'
         bg='white'
         shadow='lg'
         p={4}
-        w='300px'
+        w='100%'
       >
         <HStack mb={3} gap={2} align='center'>
           <Icon as={FiAlertTriangle} color='red.500' />
@@ -80,16 +76,12 @@ export function ShortageListCard() {
   if (filteredShortageItems.length === 0) {
     return (
       <Box
-        position='fixed'
-        top='170px'
-        right='10px'
-        zIndex={1000}
         borderWidth='1px'
         borderRadius='xl'
         bg='white'
         shadow='lg'
         p={4}
-        w='300px'
+        w='100%'
       >
         <HStack mb={3} gap={2} align='center'>
           <Icon as={FiAlertTriangle} color='green.500' />
@@ -104,16 +96,12 @@ export function ShortageListCard() {
 
   return (
     <Box
-      position='fixed'
-      top='170px'
-      right='10px'
-      zIndex={1000}
       borderWidth='1px'
       borderRadius='xl'
       bg='white'
       shadow='lg'
       p={4}
-      w='300px'
+      w='100%'
     >
       <HStack mb={3} gap={2} align='center'>
         <Icon as={FiAlertTriangle} color='yellow.500' />
