@@ -30,7 +30,7 @@ import { CardTemplate } from "@/components/atoms";
 const getStatusText = (status: InventoryItem["status"]) => {
   switch (status) {
     case "good":
-      return "良好";
+      return "期限OK";
     case "expiring":
       return "期限切れ間近";
     case "expired":
@@ -63,18 +63,18 @@ export const InventoryCard = ({
   onDelete,
   onEdit,
 }: InventoryCardProps) => {
-  const [quantity, setQuantity] = useState(item.quantity.toString());
-  const [isEditing, setIsEditing] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [isQuantityUpdating, setIsQuantityUpdating] = useState(false); // 专门用于加减按钮的更新状态
-  const [localQuantity, setLocalQuantity] = useState(item.quantity); // 用于无感刷新的本地数量
-  const [imageError, setImageError] = useState(false); // 图片加载错误状态
+  const [isQuantityUpdating, setIsQuantityUpdating] = useState(false);
+  const [localQuantity, setLocalQuantity] = useState(item.quantity);
+  const [imageError, setImageError] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [inputValue, setInputValue] = useState(item.quantity.toString());
 
   // 当 item.quantity 发生变化时，同步更新本地状态
   useEffect(() => {
     setLocalQuantity(item.quantity);
-    setQuantity(item.quantity.toString());
+    setInputValue(item.quantity.toString());
   }, [item.quantity]);
 
   // 当图片URL变化时，重置错误状态
@@ -82,88 +82,71 @@ export const InventoryCard = ({
     setImageError(false);
   }, [item.image]);
 
-  // 处理数量变更
-  const handleQuantityChange = (value: string) => {
-    const numValue = parseInt(value, 10);
-    if (isNaN(numValue) || numValue < 0) return;
-    setQuantity(value);
+  // 处理输入值变更
+  const handleInputChange = (value: string) => {
+    setInputValue(value);
   };
 
-  // 确认数量变更
-  const handleQuantityConfirm = async () => {
-    const numQuantity = parseInt(quantity, 10);
-    if (!isNaN(numQuantity) && numQuantity !== item.quantity) {
-      setIsLoading(true);
+  // 确认输入值变更
+  const handleInputConfirm = async () => {
+    const numValue = parseInt(inputValue, 10);
+    if (!isNaN(numValue) && numValue >= 0 && numValue !== localQuantity) {
+      setIsQuantityUpdating(true);
       try {
-        await onQuantityChange?.(numQuantity);
+        await onQuantityChange?.(numValue);
+        setLocalQuantity(numValue);
+      } catch (error) {
+        setInputValue(localQuantity.toString());
+        console.error("Failed to update quantity:", error);
       } finally {
-        setIsLoading(false);
+        setIsQuantityUpdating(false);
       }
     }
     setIsEditing(false);
   };
 
-  // 取消数量编辑
-  const handleQuantityCancel = () => {
-    setQuantity(item.quantity.toString());
+  // 取消输入编辑
+  const handleInputCancel = () => {
+    setInputValue(localQuantity.toString());
     setIsEditing(false);
   };
 
-  // 处理删除确认
+  // 处理数量变更
+  const handleQuantityUpdate = async (newQuantity: number) => {
+    if (newQuantity < 0) return;
+
+    setLocalQuantity(newQuantity);
+    setInputValue(newQuantity.toString());
+    setIsQuantityUpdating(true);
+
+    try {
+      await onQuantityChange?.(newQuantity);
+    } catch (error) {
+      // 如果失败，回滚到原始值
+      setLocalQuantity(item.quantity);
+      setInputValue(item.quantity.toString());
+      console.error("Failed to update quantity:", error);
+    } finally {
+      setIsQuantityUpdating(false);
+    }
+  };
+
+  // 处理删除
   const handleDeleteConfirm = async () => {
     setIsLoading(true);
     try {
       await onDelete?.();
+      setShowDeleteDialog(false);
+    } catch (error) {
+      console.error("Failed to delete item:", error);
     } finally {
       setIsLoading(false);
-      setShowDeleteDialog(false);
-    }
-  };
-
-  // 处理数量增加（无感刷新）
-  const handleQuantityIncrease = async () => {
-    if (readOnly || isQuantityUpdating) return;
-
-    const newQuantity = localQuantity + 1;
-    // 立即更新本地显示，实现无感刷新
-    setLocalQuantity(newQuantity);
-    setIsQuantityUpdating(true);
-
-    try {
-      await onQuantityChange?.(newQuantity);
-    } catch (error) {
-      // 如果失败，回滚到原始值
-      setLocalQuantity(item.quantity);
-      console.error("Failed to update quantity:", error);
-    } finally {
-      setIsQuantityUpdating(false);
-    }
-  };
-
-  // 处理数量减少（无感刷新）
-  const handleQuantityDecrease = async () => {
-    if (readOnly || isQuantityUpdating || localQuantity <= 0) return;
-
-    const newQuantity = localQuantity - 1;
-    // 立即更新本地显示，实现无感刷新
-    setLocalQuantity(newQuantity);
-    setIsQuantityUpdating(true);
-
-    try {
-      await onQuantityChange?.(newQuantity);
-    } catch (error) {
-      // 如果失败，回滚到原始值
-      setLocalQuantity(item.quantity);
-      console.error("Failed to update quantity:", error);
-    } finally {
-      setIsQuantityUpdating(false);
     }
   };
 
   return (
     <>
       <CardTemplate
-        p={6}
         transition='all 0.2s'
         _hover={{
           shadow: "md",
@@ -181,254 +164,283 @@ export const InventoryCard = ({
             display='flex'
             alignItems='center'
             justifyContent='center'
-            borderRadius='xl'
+            borderRadius='8px'
             zIndex='1'
           >
             <Spinner size='sm' color='blue.500' />
           </Box>
         )}
 
-        {/* 内容区域 */}
-        <Flex
-          direction={{ base: "column", md: "row" }}
-          gap={4}
-          align='flex-start'
-        >
-          {/* 左侧信息区域 */}
-          <VStack align='stretch' gap={3} flex='1' minW='0'>
-            <HStack justify='space-between' align='flex-start'>
-              <HStack gap={2} align='center'>
-                <Text fontWeight='semibold' fontSize='md'>
+        <Box p={2} h='100%'>
+          <Flex direction='column' h='100%'>
+            {/* 上部：商品名と画像を横並び */}
+            <Flex gap={2} mb={2} align='start'>
+              {/* 左：商品画像 */}
+              <Box flexShrink={0}>
+                {item.image && !imageError ? (
+                  <Image
+                    src={item.image}
+                    alt={item.name}
+                    w='80px'
+                    h='80px'
+                    objectFit='cover'
+                    borderRadius='md'
+                    onError={() => setImageError(true)}
+                  />
+                ) : (
+                  <Box
+                    w='80px'
+                    h='80px'
+                    bg='gray.100'
+                    borderRadius='md'
+                    display='flex'
+                    alignItems='center'
+                    justifyContent='center'
+                    border='1px solid'
+                    borderColor='gray.200'
+                  >
+                    <Icon as={MdImageNotSupported} color='gray.400' size='md' />
+                  </Box>
+                )}
+              </Box>
+
+              {/* 右：商品名のみ */}
+              <Flex direction='column' flex='1' justify='start' minH='80px'>
+                <Text
+                  fontSize='sm'
+                  fontWeight='semibold'
+                  color='gray.800'
+                  lineHeight='1.2'
+                  wordBreak='break-word'
+                  mb={1}
+                >
                   {item.name}
                 </Text>
-              </HStack>
-              <HStack gap={2}>
+              </Flex>
+            </Flex>
+
+            {/* 下部エリア */}
+            <Box mt='auto'>
+              {/* 期限、保管場所、ステータスを横並び */}
+              <Flex gap={2} align='center' wrap='wrap' mb={2}>
                 <Badge
                   bg={
                     item.status === "good"
                       ? "green.100"
                       : item.status === "expiring"
-                        ? "orange.100"
-                        : item.status === "expired"
-                          ? "red.100"
-                          : "gray.100"
+                        ? "yellow.100"
+                        : "rakuten.500"
                   }
                   color={
                     item.status === "good"
                       ? "green.800"
                       : item.status === "expiring"
-                        ? "orange.800"
-                        : item.status === "expired"
-                          ? "red.800"
-                          : "gray.800"
+                        ? "yellow.800"
+                        : "white"
                   }
                   fontSize='xs'
                   px={2}
-                  py={1}
-                  borderRadius='md'
-                  fontWeight='medium'
+                  py={0.5}
+                  flexShrink={0}
                 >
                   {getStatusText(item.status)}
                 </Badge>
-              </HStack>
-            </HStack>
 
-            {/* 数量控制行 */}
-            <HStack gap={4} align='center' justify='space-between'>
-              <HStack gap={4} align='center'>
-                {!readOnly && isEditing ? (
-                  <HStack gap={2} align='center'>
+                {item.expiryDate && (
+                  <Text fontSize='xs' color='gray.500' flexShrink={0}>
+                    {formatExpiryDate(item.expiryDate)}
+                  </Text>
+                )}
+
+                {/* 保管場所 */}
+                {item.location && (
+                  <Text fontSize='xs' color='gray.600' flexShrink={0}>
+                    📍 {item.location}
+                  </Text>
+                )}
+              </Flex>
+
+              {/* 在庫管理とアクション */}
+              {isEditing ? (
+                <VStack gap={2}>
+                  <HStack gap={1} w='100%' align='center'>
+                    <Text fontSize='md' color='gray.800' flexShrink={0}>
+                      在庫:
+                    </Text>
                     <Input
-                      size='sm'
-                      value={quantity}
-                      onChange={(e) => handleQuantityChange(e.target.value)}
+                      value={inputValue}
+                      onChange={(e) => handleInputChange(e.target.value)}
                       type='number'
-                      min={0}
-                      w='80px'
+                      min='0'
+                      size='md'
+                      h='36px'
+                      fontSize='md'
+                      color='gray.800'
+                      flex='1'
                     />
-                    <Text fontSize='sm' color='gray.600' minW='fit-content'>
+                    <Text fontSize='md' color='gray.800' flexShrink={0}>
                       {item.unit}
                     </Text>
                   </HStack>
-                ) : (
-                  <HStack gap={2} align='center'>
-                    {/* 减号按钮 */}
+                  <HStack gap={2} w='100%'>
+                    <Button
+                      size='sm'
+                      variant='outline'
+                      onClick={handleInputCancel}
+                      disabled={isQuantityUpdating}
+                      flex='1'
+                      h='32px'
+                    >
+                      キャンセル
+                    </Button>
+                    <Button
+                      size='sm'
+                      variant='outline'
+                      borderColor='blue.500'
+                      color='blue.500'
+                      _hover={{
+                        bg: "blue.500",
+                        color: "white",
+                        borderColor: "blue.500",
+                      }}
+                      onClick={handleInputConfirm}
+                      disabled={isQuantityUpdating}
+                      flex='1'
+                      h='32px'
+                    >
+                      確定
+                    </Button>
+                  </HStack>
+                </VStack>
+              ) : (
+                <HStack gap={2} w='100%' align='center'>
+                  {/* 在庫管理セクション */}
+                  <Flex gap={1} align='center' flex='1'>
                     {!readOnly && (
                       <Button
-                        size='sm'
+                        size='md'
                         variant='outline'
-                        aria-label='数量を減らす'
-                        onClick={handleQuantityDecrease}
-                        disabled={isQuantityUpdating || localQuantity <= 0}
-                        h='32px'
-                        minW='32px'
-                        bg='white'
-                        borderColor='gray.200'
-                        _hover={{ bg: "gray.50" }}
+                        borderColor='gray.300'
+                        color='gray.600'
+                        _hover={{
+                          bg: "gray.600",
+                          color: "white",
+                          borderColor: "gray.600",
+                        }}
+                        onClick={() => handleQuantityUpdate(localQuantity - 1)}
+                        disabled={localQuantity <= 0 || isQuantityUpdating}
+                        h='36px'
+                        w='36px'
+                        minW='36px'
                       >
-                        <Icon as={MdRemove} w={3} h={3} color='black' />
+                        <Icon as={MdRemove} size='md' />
                       </Button>
                     )}
 
-                    {/* 数量显示 */}
-                    <Text
-                      fontWeight='medium'
-                      fontSize='sm'
-                      minW='60px'
-                      textAlign='center'
+                    <Flex
+                      align='center'
                       cursor={!readOnly ? "pointer" : "default"}
                       onClick={() => !readOnly && setIsEditing(true)}
+                      _hover={!readOnly ? { bg: "gray.50" } : {}}
+                      borderRadius='sm'
                       px={2}
                       py={1}
-                      _hover={!readOnly ? { bg: "gray.50" } : {}}
-                      borderRadius='md'
+                      flex='1'
+                      justify='center'
+                      minW='0'
                     >
-                      {localQuantity} {item.unit}
-                    </Text>
+                      <Text
+                        fontSize='sm'
+                        color='gray.600'
+                        mr={1}
+                        flexShrink={0}
+                      >
+                        在庫:
+                      </Text>
+                      <Text
+                        fontSize='lg'
+                        fontWeight='bold'
+                        color='gray.800'
+                        mr={1}
+                      >
+                        {localQuantity}
+                      </Text>
+                      <Text fontSize='sm' color='gray.600' flexShrink={0}>
+                        {item.unit}
+                      </Text>
+                    </Flex>
 
-                    {/* 加号按钮 */}
                     {!readOnly && (
+                      <Button
+                        size='md'
+                        variant='outline'
+                        borderColor='gray.300'
+                        color='gray.600'
+                        _hover={{
+                          bg: "gray.600",
+                          color: "white",
+                          borderColor: "gray.600",
+                        }}
+                        onClick={() => handleQuantityUpdate(localQuantity + 1)}
+                        disabled={isQuantityUpdating}
+                        h='36px'
+                        w='36px'
+                        minW='36px'
+                      >
+                        <Icon as={MdAdd} size='md' />
+                      </Button>
+                    )}
+                  </Flex>
+
+                  {/* アクションボタン */}
+                  {!readOnly && (
+                    <Flex gap={1}>
                       <Button
                         size='sm'
                         variant='outline'
-                        aria-label='数量を増やす'
-                        onClick={handleQuantityIncrease}
-                        disabled={isQuantityUpdating}
-                        h='32px'
-                        minW='32px'
-                        bg='white'
-                        borderColor='gray.200'
-                        _hover={{ bg: "gray.50" }}
+                        borderColor='blue.500'
+                        color='blue.500'
+                        _hover={{
+                          bg: "blue.500",
+                          color: "white",
+                          borderColor: "blue.500",
+                        }}
+                        onClick={() => onEdit?.()}
+                        disabled={isLoading}
+                        h='36px'
+                        w='36px'
+                        minW='36px'
                       >
-                        <Icon as={MdAdd} w={3} h={3} color='black' />
+                        <Icon as={MdEdit} size='sm' />
                       </Button>
-                    )}
-                  </HStack>
-                )}
-
-                {/* 剩余天数标签 */}
-                {item.daysRemaining !== undefined && (
-                  <Badge
-                    bg='blue.100'
-                    color='blue.800'
-                    fontSize='xs'
-                    px={2}
-                    py={1}
-                    borderRadius='md'
-                    fontWeight='medium'
-                  >
-                    残り{item.daysRemaining}日分
-                  </Badge>
-                )}
-              </HStack>
-
-              {/* 编辑和删除按钮 */}
-              {!readOnly && !isEditing && (
-                <HStack gap={1}>
-                  <Button
-                    size='sm'
-                    variant='ghost'
-                    aria-label='編集'
-                    onClick={() => onEdit?.()}
-                    disabled={isLoading}
-                    color='blue.600'
-                    _hover={{ color: "blue.800", bg: "blue.50" }}
-                    h='32px'
-                    minW='32px'
-                  >
-                    <Icon as={MdEdit} w={4} h={4} />
-                  </Button>
-                  <Button
-                    size='sm'
-                    variant='ghost'
-                    aria-label='削除'
-                    onClick={() => setShowDeleteDialog(true)}
-                    disabled={isLoading}
-                    color='red.500'
-                    _hover={{ color: "red.700", bg: "red.50" }}
-                    h='32px'
-                    minW='32px'
-                  >
-                    <Icon as={MdDelete} w={4} h={4} />
-                  </Button>
+                      <Button
+                        size='sm'
+                        variant='outline'
+                        borderColor='rakuten.500'
+                        color='rakuten.500'
+                        _hover={{
+                          bg: "rakuten.500",
+                          color: "white",
+                          borderColor: "rakuten.500",
+                        }}
+                        onClick={() => setShowDeleteDialog(true)}
+                        disabled={isLoading}
+                        h='36px'
+                        w='36px'
+                        minW='36px'
+                      >
+                        <Icon as={MdDelete} size='sm' />
+                      </Button>
+                    </Flex>
+                  )}
                 </HStack>
-              )}
-
-              {/* 编辑数量时的确认按钮 */}
-              {!readOnly && isEditing && (
-                <HStack gap={1}>
-                  <Button
-                    size='xs'
-                    colorScheme='green'
-                    variant='ghost'
-                    onClick={handleQuantityConfirm}
-                    disabled={isLoading}
-                  >
-                    確認
-                  </Button>
-                  <Button
-                    size='xs'
-                    colorScheme='gray'
-                    variant='ghost'
-                    onClick={handleQuantityCancel}
-                    disabled={isLoading}
-                  >
-                    キャンセル
-                  </Button>
-                </HStack>
-              )}
-            </HStack>
-
-            {/* 位置和期限信息 */}
-            {item.location && (
-              <Text fontSize='sm' color='gray.600'>
-                保管場所: {item.location}
-              </Text>
-            )}
-
-            {item.expiryDate && (
-              <Text fontSize='xs' color='gray.500'>
-                期限: {formatExpiryDate(item.expiryDate)}
-              </Text>
-            )}
-          </VStack>
-
-          {/* 右侧图片区域 */}
-          {item.image && (
-            <Box
-              w={{ base: "full", md: "120px" }}
-              h='120px'
-              flexShrink={0}
-              borderRadius='md'
-              overflow='hidden'
-              bg='gray.50'
-              display='flex'
-              alignItems='center'
-              justifyContent='center'
-              border='1px solid'
-              borderColor='gray.200'
-            >
-              {!imageError ? (
-                <Image
-                  src={item.image}
-                  alt={`${item.name}の画像`}
-                  w='full'
-                  h='full'
-                  objectFit='cover'
-                  onError={() => setImageError(true)}
-                />
-              ) : (
-                <VStack gap={1} color='gray.400'>
-                  <Icon as={MdImageNotSupported} w={6} h={6} />
-                  <Text fontSize='xs'>画像エラー</Text>
-                </VStack>
               )}
             </Box>
-          )}
-        </Flex>
+          </Flex>
+        </Box>
       </CardTemplate>
 
-      {/* 删除确认对话框 */}
+      {/* 削除確認ダイアログ */}
       {showDeleteDialog && (
         <Box
           position='fixed'
