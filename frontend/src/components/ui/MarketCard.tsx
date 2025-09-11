@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Box,
   Flex,
@@ -12,6 +12,7 @@ import {
 } from "@chakra-ui/react";
 
 import { Categories, get, type Category } from "../../../../params/category";
+import { useCart } from "@/providers/CartProvider";
 
 type Product = {
   name: string;
@@ -117,6 +118,42 @@ export default function MarketCard({
     currency: "JPY",
   });
 
+  const { addToCart } = useCart();
+
+  // 内容量と数量の状態管理
+  const [contentAmount, setContentAmount] = useState(1);
+  const [quantity, setQuantity] = useState(1);
+
+  // カートに追加する関数
+  const handleAddToCart = () => {
+    if (!product) return;
+
+    const categoryName = Categories.includes(product.category as Category)
+      ? (product.category as Category)
+      : "Water"; // デフォルトカテゴリ
+
+    const categoryInfo = Categories.includes(product.category as Category)
+      ? get(product.category as Category)
+      : get("Water");
+
+    addToCart({
+      rakuten_product_id: product.id,
+      rakuten_purchase_link: product.url || "",
+      item_name: product.name,
+      image_url: product.imageUrl || "",
+      category_name: categoryName,
+      quantity: quantity,
+      content_amount: contentAmount,
+      content_unit: categoryInfo.unit,
+      price_per_unit: product.price,
+    });
+
+    // 成功フィードバック（オプション）
+    console.log(
+      `カートに追加: ${product.name} (内容量: ${contentAmount}${categoryInfo.unit}, 数量: ${quantity}個)`
+    );
+  };
+
   if (!product) {
     return (
       <CardTemplate w={dims.w} h={dims.h} {...rest}>
@@ -215,7 +252,11 @@ export default function MarketCard({
                 <Input
                   size='sm'
                   type='number'
-                  defaultValue={1}
+                  value={contentAmount}
+                  onChange={(e) =>
+                    setContentAmount(Number(e.target.value) || 1)
+                  }
+                  min={1}
                   maxW='60px'
                   textAlign='center'
                   aria-label='内容量'
@@ -239,7 +280,9 @@ export default function MarketCard({
                 <Input
                   size='sm'
                   type='number'
-                  defaultValue={1}
+                  value={quantity}
+                  onChange={(e) => setQuantity(Number(e.target.value) || 1)}
+                  min={1}
                   maxW='60px'
                   textAlign='center'
                   aria-label='数量'
@@ -285,11 +328,7 @@ export default function MarketCard({
                   </Button>
                 )}
 
-                <Button
-                  size='sm'
-                  colorScheme='teal'
-                  onClick={() => console.log("Add to cart", product.id)}
-                >
+                <Button size='sm' colorScheme='teal' onClick={handleAddToCart}>
                   カートに追加
                 </Button>
               </Flex>

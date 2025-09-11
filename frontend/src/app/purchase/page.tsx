@@ -8,46 +8,28 @@ import {
   type SelectedItem,
 } from "@/components/ui/SelectedItemsModal";
 import { useDisplayCategory } from "@/providers/DisplayCategoryProvider";
+import { useCart } from "@/providers/CartProvider";
 import { Box, Spinner, Text } from "@chakra-ui/react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 
 export default function Page() {
   const { displayCategory } = useDisplayCategory();
+  const { cartItems } = useCart();
   const [categoryInitialized, setCategoryInitialized] = useState(false);
   const [categoryFilterMounted, setCategoryFilterMounted] = useState(false);
   const [isListOpen, setIsListOpen] = useState(false); // 選択商品一覧モーダル用
 
-  // ダミーの選択商品データ（後でStockProviderなどから取得する予定）
-  const [items] = useState<SelectedItem[]>([
-    {
-      id: "water-2l-6",
-      name: "長期保存水 2L×6本セット",
-      imageUrl: "/placeholder.png",
-      quantity: 1,
-      unit: "セット",
-      pricePerUnit: 1280,
-    },
-    {
-      id: "food-3days-9",
-      name: "非常食セット 3日分（9食）",
-      imageUrl: "/placeholder.png",
-      quantity: 1,
-      unit: "セット",
-      pricePerUnit: 3980,
-    },
-    {
-      id: "firstaid-premium",
-      name: "救急セット プレミアム",
-      imageUrl: "/placeholder.png",
-      quantity: 1,
-      unit: "セット",
-      pricePerUnit: 2450,
-    },
-  ]);
-
-  // 仮の商品合計データ（後でStockProviderなどから取得する予定）
-  const [itemsSubtotal] = useState(7710); // 仮の値
-  const grandTotal = itemsSubtotal; // 現在は配送料なし
+  // カートアイテムをSelectedItem形式に変換
+  const selectedItems = useMemo((): SelectedItem[] => {
+    return cartItems.map((item) => ({
+      id: item.cart_item_id,
+      name: item.item_name,
+      imageUrl: item.image_url,
+      quantity: item.quantity,
+      unit: item.content_unit,
+      pricePerUnit: item.price_per_unit,
+    }));
+  }, [cartItems]);
 
   // CategoryFilterのマウント確認
   useEffect(() => {
@@ -94,11 +76,7 @@ export default function Page() {
             height='fit-content'
           >
             {/* 上部: 注文概要 */}
-            <OrderSummary
-              itemsSubtotal={itemsSubtotal}
-              grandTotal={grandTotal}
-              onShowSelectedItems={() => setIsListOpen(true)}
-            />
+            <OrderSummary onShowSelectedItems={() => setIsListOpen(true)} />
 
             {/* 下部: 不足品カード */}
             <ShortageListCard />
@@ -116,7 +94,7 @@ export default function Page() {
         <SelectedItemsModal
           open
           onClose={() => setIsListOpen(false)}
-          items={items}
+          items={selectedItems}
         />
       )}
     </Box>
