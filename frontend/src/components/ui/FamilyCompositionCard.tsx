@@ -1,16 +1,7 @@
 "use client";
 
 import { useMemo, useState, useEffect, useRef } from "react";
-import {
-  Box,
-  Field,
-  Input,
-  Stack,
-  Text,
-  VStack,
-  Button,
-  Flex,
-} from "@chakra-ui/react";
+import { Box, Text, VStack, Button, Flex } from "@chakra-ui/react";
 import {
   getFamilyComposition,
   updateFamilyComposition,
@@ -28,13 +19,8 @@ import {
   CardHeader,
   CardContent,
   CardTitle,
+  NumberField,
 } from "@/components/atoms";
-
-const toNonNegativeInt = (value: string): number => {
-  const num = parseInt(value, 10);
-  if (Number.isNaN(num) || num < 0) return 0;
-  return num;
-};
 
 interface FamilyCompositionCardProps {
   onCalculationComplete?: (requirements: CategoryRequirement[]) => void;
@@ -57,6 +43,52 @@ export function FamilyCompositionCard({
   const [isInitialized, setIsInitialized] = useState<boolean>(false); // 初期化完了フラグ
 
   const { authFetch } = useAuth();
+
+  // フォームフィールドの設定配列
+  const formFields = [
+    {
+      label: "幼児（3歳未満）",
+      icon: "🍼",
+      iconBgColor: "orange.100",
+      value: infants,
+      onChange: setInfants,
+    },
+    {
+      label: "子供（18歳未満）",
+      icon: "👶",
+      iconBgColor: "green.100",
+      value: children,
+      onChange: setChildren,
+    },
+    {
+      label: "大人（18歳以上）",
+      icon: "👤",
+      iconBgColor: "blue.100",
+      value: adults,
+      onChange: setAdults,
+    },
+    {
+      label: "高齢者（65歳以上）",
+      icon: "❤️",
+      iconBgColor: "purple.100",
+      value: seniors,
+      onChange: setSeniors,
+    },
+    {
+      label: "犬",
+      icon: "🐶",
+      iconBgColor: "yellow.100",
+      value: dogs,
+      onChange: setDogs,
+    },
+    {
+      label: "猫",
+      icon: "🐱",
+      iconBgColor: "pink.100",
+      value: cats,
+      onChange: setCats,
+    },
+  ];
 
   // コールバック関数のref、useEffect依存関係の問題を回避
   const onFamilyCompositionChangeRef = useRef(onFamilyCompositionChange);
@@ -215,7 +247,7 @@ export function FamilyCompositionCard({
       </CardHeader>
 
       <CardContent>
-        <VStack align='stretch' gap={4}>
+        <VStack align='stretch' gap={8}>
           <Box
             p={3}
             bg='blue.50'
@@ -235,283 +267,19 @@ export function FamilyCompositionCard({
             </Text>
           </Box>
 
-          <Stack gap={4}>
-            <Field.Root>
-              <Field.Label
-                display='flex'
-                alignItems='center'
-                gap={3}
-                fontWeight='semibold'
-                color='gray.700'
-                mb={2}
-              >
-                <Box
-                  bg='orange.100'
-                  p={1.5}
-                  rounded='md'
-                  display='flex'
-                  alignItems='center'
-                  justifyContent='center'
-                  minW={8}
-                  h={8}
-                >
-                  <Text aria-hidden fontSize='sm'>
-                    🍼
-                  </Text>
-                </Box>
-                幼児（3歳未満）
-              </Field.Label>
-              <Input
-                type='number'
-                inputMode='numeric'
-                min={0}
-                value={String(infants)}
-                onChange={(e) => setInfants(toNonNegativeInt(e.target.value))}
+          <VStack gap={4} align='stretch'>
+            {formFields.map((field, index) => (
+              <NumberField
+                key={`${field.label}-${index}`}
+                label={field.label}
+                icon={field.icon}
+                iconBgColor={field.iconBgColor}
+                value={field.value}
+                onChange={field.onChange}
                 disabled={isLoading}
-                rounded='lg'
-                border='2px solid'
-                borderColor='gray.200'
-                bg='white'
-                _hover={{ borderColor: "blue.300" }}
-                _focus={{
-                  borderColor: "blue.500",
-                  shadow: "0 0 0 1px var(--chakra-colors-blue-500)",
-                }}
-                fontSize='md'
-                h={12}
               />
-            </Field.Root>
-
-            <Field.Root>
-              <Field.Label
-                display='flex'
-                alignItems='center'
-                gap={3}
-                fontWeight='semibold'
-                color='gray.700'
-                mb={2}
-              >
-                <Box
-                  bg='green.100'
-                  p={1.5}
-                  rounded='md'
-                  display='flex'
-                  alignItems='center'
-                  justifyContent='center'
-                  minW={8}
-                  h={8}
-                >
-                  <Text aria-hidden fontSize='sm'>
-                    👶
-                  </Text>
-                </Box>
-                子供（18歳未満）
-              </Field.Label>
-              <Input
-                type='number'
-                inputMode='numeric'
-                min={0}
-                value={String(children)}
-                onChange={(e) => setChildren(toNonNegativeInt(e.target.value))}
-                disabled={isLoading}
-                rounded='lg'
-                border='2px solid'
-                borderColor='gray.200'
-                bg='white'
-                _hover={{ borderColor: "blue.300" }}
-                _focus={{
-                  borderColor: "blue.500",
-                  shadow: "0 0 0 1px var(--chakra-colors-blue-500)",
-                }}
-                fontSize='md'
-                h={12}
-              />
-            </Field.Root>
-
-            <Field.Root>
-              <Field.Label
-                display='flex'
-                alignItems='center'
-                gap={3}
-                fontWeight='semibold'
-                color='gray.700'
-                mb={2}
-              >
-                <Box
-                  bg='blue.100'
-                  p={1.5}
-                  rounded='md'
-                  display='flex'
-                  alignItems='center'
-                  justifyContent='center'
-                  minW={8}
-                  h={8}
-                >
-                  <Text aria-hidden fontSize='sm'>
-                    👤
-                  </Text>
-                </Box>
-                大人（18歳以上）
-              </Field.Label>
-              <Input
-                type='number'
-                inputMode='numeric'
-                min={0}
-                value={String(adults)}
-                onChange={(e) => setAdults(toNonNegativeInt(e.target.value))}
-                disabled={isLoading}
-                rounded='lg'
-                border='2px solid'
-                borderColor='gray.200'
-                bg='white'
-                _hover={{ borderColor: "blue.300" }}
-                _focus={{
-                  borderColor: "blue.500",
-                  shadow: "0 0 0 1px var(--chakra-colors-blue-500)",
-                }}
-                fontSize='md'
-                h={12}
-              />
-            </Field.Root>
-
-            <Field.Root>
-              <Field.Label
-                display='flex'
-                alignItems='center'
-                gap={3}
-                fontWeight='semibold'
-                color='gray.700'
-                mb={2}
-              >
-                <Box
-                  bg='purple.100'
-                  p={1.5}
-                  rounded='md'
-                  display='flex'
-                  alignItems='center'
-                  justifyContent='center'
-                  minW={8}
-                  h={8}
-                >
-                  <Text aria-hidden fontSize='sm'>
-                    ❤️
-                  </Text>
-                </Box>
-                高齢者（65歳以上）
-              </Field.Label>
-              <Input
-                type='number'
-                inputMode='numeric'
-                min={0}
-                value={String(seniors)}
-                onChange={(e) => setSeniors(toNonNegativeInt(e.target.value))}
-                disabled={isLoading}
-                rounded='lg'
-                border='2px solid'
-                borderColor='gray.200'
-                bg='white'
-                _hover={{ borderColor: "blue.300" }}
-                _focus={{
-                  borderColor: "blue.500",
-                  shadow: "0 0 0 1px var(--chakra-colors-blue-500)",
-                }}
-                fontSize='md'
-                h={12}
-              />
-            </Field.Root>
-
-            <Field.Root>
-              <Field.Label
-                display='flex'
-                alignItems='center'
-                gap={3}
-                fontWeight='semibold'
-                color='gray.700'
-                mb={2}
-              >
-                <Box
-                  bg='yellow.100'
-                  p={1.5}
-                  rounded='md'
-                  display='flex'
-                  alignItems='center'
-                  justifyContent='center'
-                  minW={8}
-                  h={8}
-                >
-                  <Text aria-hidden fontSize='sm'>
-                    🐶
-                  </Text>
-                </Box>
-                犬
-              </Field.Label>
-              <Input
-                type='number'
-                inputMode='numeric'
-                min={0}
-                value={String(dogs)}
-                onChange={(e) => setDogs(toNonNegativeInt(e.target.value))}
-                disabled={isLoading}
-                rounded='lg'
-                border='2px solid'
-                borderColor='gray.200'
-                bg='white'
-                _hover={{ borderColor: "blue.300" }}
-                _focus={{
-                  borderColor: "blue.500",
-                  shadow: "0 0 0 1px var(--chakra-colors-blue-500)",
-                }}
-                fontSize='md'
-                h={12}
-              />
-            </Field.Root>
-
-            <Field.Root>
-              <Field.Label
-                display='flex'
-                alignItems='center'
-                gap={3}
-                fontWeight='semibold'
-                color='gray.700'
-                mb={2}
-              >
-                <Box
-                  bg='pink.100'
-                  p={1.5}
-                  rounded='md'
-                  display='flex'
-                  alignItems='center'
-                  justifyContent='center'
-                  minW={8}
-                  h={8}
-                >
-                  <Text aria-hidden fontSize='sm'>
-                    🐱
-                  </Text>
-                </Box>
-                猫
-              </Field.Label>
-              <Input
-                type='number'
-                inputMode='numeric'
-                min={0}
-                value={String(cats)}
-                onChange={(e) => setCats(toNonNegativeInt(e.target.value))}
-                disabled={isLoading}
-                rounded='lg'
-                border='2px solid'
-                borderColor='gray.200'
-                bg='white'
-                _hover={{ borderColor: "blue.300" }}
-                _focus={{
-                  borderColor: "blue.500",
-                  shadow: "0 0 0 1px var(--chakra-colors-blue-500)",
-                }}
-                fontSize='md'
-                h={12}
-              />
-            </Field.Root>
-          </Stack>
+            ))}
+          </VStack>
 
           {/* 合計と登録ボタンを同一行に配置 */}
           <Flex pt={4} gap={3} w='full'>
