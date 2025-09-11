@@ -171,6 +171,9 @@ export function ShortageListCard() {
                   py={1}
                   rounded='full'
                   fontWeight='700'
+                  minW='80px'
+                  textAlign='center'
+                  display='inline-block'
                 >
                   {item.shortageAmount}
                   {item.unit}

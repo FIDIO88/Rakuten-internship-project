@@ -69,11 +69,25 @@ export function OrderSummary({ onShowSelectedItems }: OrderSummaryProps) {
               width: "100%",
               padding: "10px 12px",
               borderRadius: 6,
-              background: "#111827",
+              background: "#374151",
               color: "#fff",
-              border: "none",
+              border: "1px solid transparent",
               fontWeight: 700,
               cursor: "pointer",
+              transition: "all 0.2s ease",
+              boxSizing: "border-box",
+            }}
+            onMouseEnter={(e) => {
+              const target = e.target as HTMLButtonElement;
+              target.style.background = "#fff";
+              target.style.color = "#374151";
+              target.style.borderColor = "#374151";
+            }}
+            onMouseLeave={(e) => {
+              const target = e.target as HTMLButtonElement;
+              target.style.background = "#374151";
+              target.style.color = "#fff";
+              target.style.borderColor = "transparent";
             }}
             onClick={onShowSelectedItems}
           >
