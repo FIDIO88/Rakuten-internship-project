@@ -238,26 +238,19 @@ function CategorySection({ category, state, onRetry }: CategorySectionProps) {
 
   return (
     <Box mb={12}>
-      {/* カテゴリーディバイダーとタイトル */}
-      <Box mb={6}>
-        <Box height='1px' bg='gray.300' />
-        <Text
-          fontSize='xl'
-          fontWeight='bold'
-          color='gray.700'
-          textAlign='center'
-          bg='white'
-          px={4}
-          py={2}
-          mt={-6}
-          mx='auto'
-          width='fit-content'
-          borderRadius='md'
-          boxShadow='sm'
-        >
-          {CategoryLabels[category]}
-        </Text>
-      </Box>
+      {/* カテゴリーディバイダー */}
+      <Box height='1px' bg='gray.300' mb={4} />
+
+      {/* カテゴリータイトル */}
+      <Text
+        fontSize='xl'
+        fontWeight='bold'
+        color='gray.700'
+        textAlign='center'
+        mb={6}
+      >
+        {CategoryLabels[category]}
+      </Text>
 
       {/* 読み込み状態 */}
       {state.loading && (
