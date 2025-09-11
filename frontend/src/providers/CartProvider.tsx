@@ -47,6 +47,7 @@ interface CartContextType {
   addToCart: (item: Omit<CartItem, "cart_item_id">) => void;
   removeFromCart: (cartItemId: string) => void;
   updateQuantity: (cartItemId: string, quantity: number) => void;
+  updateContentAmount: (cartItemId: string, contentAmount: number) => void;
   clearCart: () => void;
 
   // 計算値
@@ -135,6 +136,26 @@ export function CartProvider({ children }: CartProviderProps) {
     [removeFromCart]
   );
 
+  // アイテムの内容量を更新
+  const updateContentAmount = useCallback(
+    (cartItemId: string, contentAmount: number) => {
+      // 整数のみ受け入れ、1以上の値のみ有効
+      const integerAmount = Math.floor(Math.abs(contentAmount));
+      if (integerAmount < 1) {
+        return; // 内容量は1以上の整数のみ
+      }
+
+      setCartItems((prev) =>
+        prev.map((item) =>
+          item.cart_item_id === cartItemId
+            ? { ...item, content_amount: integerAmount }
+            : item
+        )
+      );
+    },
+    []
+  );
+
   // カートをクリア
   const clearCart = useCallback(() => {
     setCartItems([]);
@@ -197,6 +218,7 @@ export function CartProvider({ children }: CartProviderProps) {
     addToCart,
     removeFromCart,
     updateQuantity,
+    updateContentAmount,
     clearCart,
     getTotalPrice,
     getTotalItems,

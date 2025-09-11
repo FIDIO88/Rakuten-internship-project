@@ -1,5 +1,5 @@
 "use client";
-import { CategoryFilter } from "@ui/CategoryFilter";
+import { PurchaseCategoryFilter } from "@ui/PurchaseCategoryFilter";
 import { ShortageListCard } from "@ui/ShortageListCard";
 import { CategoryProductList } from "@/components/layout/CategoryProductList";
 import { OrderSummary } from "@/components/ui/OrderSummary";
@@ -10,6 +10,7 @@ import {
 import { useDisplayCategory } from "@/providers/DisplayCategoryProvider";
 import { useCart } from "@/providers/CartProvider";
 import { Box, Spinner, Text } from "@chakra-ui/react";
+import { Toaster } from "@/components/ui/toaster";
 import { useEffect, useState, useMemo } from "react";
 
 export default function Page() {
@@ -53,7 +54,7 @@ export default function Page() {
 
   return (
     <Box p={4}>
-      <CategoryFilter />
+      <PurchaseCategoryFilter />
       {categoryInitialized ? (
         <Box
           display='grid'
@@ -97,6 +98,7 @@ export default function Page() {
           items={selectedItems}
         />
       )}
+      <Toaster />
     </Box>
   );
 }

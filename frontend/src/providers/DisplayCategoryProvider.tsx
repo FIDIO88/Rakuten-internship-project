@@ -1,3 +1,5 @@
+"use client";
+
 import React, { createContext, useState } from "react";
 
 import { Categories } from "@team5/params";

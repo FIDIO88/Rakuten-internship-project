@@ -15,9 +15,9 @@ import { EditItemCard } from "../../components/ui/EditItemCard";
 import StockSummaryCards from "../../components/ui/StockSummaryCards";
 import { ConnectedInventoryListManager } from "../../components/feature/StockConnectedInventoryManager";
 import {
-  CategoryFilter,
+  StockCategoryFilter,
   type CategoryFilterValue,
-} from "../../components/ui/CategoryFilter";
+} from "../../components/ui/StockCategoryFilter";
 import {
   StockStatusGrid,
   type StockStatusItem,
@@ -345,11 +345,10 @@ const StockManagementPage = () => {
 
       {/* カテゴリフィルター */}
       <Box mb={6}>
-        <CategoryFilter
+        <StockCategoryFilter
           title='カテゴリでフィルター'
           selected={selectedCategory}
           onChange={setSelectedCategory}
-          includeAll={true}
         />
       </Box>
 

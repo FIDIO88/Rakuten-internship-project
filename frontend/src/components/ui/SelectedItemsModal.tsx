@@ -1,8 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
+import { Button, Text, HStack, Input } from "@chakra-ui/react";
 import { useCart } from "@/providers/CartProvider";
 import { addStockItem } from "@/utils/stock-api";
+import { toaster, Toaster } from "@/components/ui/toaster";
+import { useRouter } from "next/navigation";
 
 export type SelectedItem = {
   id: string;
@@ -24,14 +27,21 @@ export function SelectedItemsModal({
   onClose,
   items,
 }: SelectedItemsModalProps) {
-  const { cartItems, removeFromCart, convertToStockData } = useCart();
+  const {
+    cartItems,
+    removeFromCart,
+    convertToStockData,
+    updateQuantity,
+    updateContentAmount,
+  } = useCart();
   const [purchasingItems, setPurchasingItems] = useState<Set<string>>(
     new Set()
   );
-
-  if (!open) return null;
+  const router = useRouter();
 
   const visibleItems = items.filter((it) => it.quantity > 0);
+
+  if (!open) return null;
   const itemsSubtotal = visibleItems.reduce(
     (acc, it) => acc + it.pricePerUnit * it.quantity,
     0
@@ -44,7 +54,10 @@ export function SelectedItemsModal({
       (item) => item.cart_item_id === selectedItem.id
     );
     if (!cartItem) {
-      alert("カートアイテムが見つかりません");
+      toaster.error({
+        title: "エラー",
+        description: "カートアイテムが見つかりません",
+      });
       return;
     }
 
@@ -58,15 +71,41 @@ export function SelectedItemsModal({
       const result = await addStockItem(stockData);
 
       if (result.success) {
-        alert(`「${selectedItem.name}」を在庫に追加しました！`);
+        // 成功時のモーダル表示
+        toaster.success({
+          title: "楽天市場に移動中",
+          description: `「${selectedItem.name}」を在庫に追加しました！`,
+          action: {
+            label: "在庫管理へ",
+            onClick: () => router.push("/stock"),
+          },
+        });
+
         // カートから削除
         removeFromCart(selectedItem.id);
+
+        // 2秒後に楽天リンクを開く
+        setTimeout(() => {
+          if (cartItem.rakuten_purchase_link) {
+            window.open(
+              cartItem.rakuten_purchase_link,
+              "_blank",
+              "noopener,noreferrer"
+            );
+          }
+        }, 2000);
       } else {
-        alert(`購入に失敗しました: ${result.message}`);
+        toaster.error({
+          title: "購入失敗",
+          description: result.message || "購入に失敗しました",
+        });
       }
     } catch (error) {
       console.error("購入エラー:", error);
-      alert("購入処理中にエラーが発生しました");
+      toaster.error({
+        title: "エラー",
+        description: "購入処理中にエラーが発生しました",
+      });
     } finally {
       setPurchasingItems((prev) => {
         const newSet = new Set(prev);
@@ -257,51 +296,61 @@ export function SelectedItemsModal({
                       ¥{it.pricePerUnit.toLocaleString()}
                     </div>
                     <div style={{ textAlign: "right" }}>
-                      {contentAmount}
-                      {contentUnit}
+                      <HStack gap={1} justify='flex-end'>
+                        <Input
+                          type='number'
+                          value={contentAmount}
+                          onChange={(e) => {
+                            const newAmount = parseInt(e.target.value) || 1;
+                            updateContentAmount(it.id, newAmount);
+                          }}
+                          min={1}
+                          step={1}
+                          size='sm'
+                          width='60px'
+                          textAlign='right'
+                        />
+                        <Text fontSize='sm'>{contentUnit}</Text>
+                      </HStack>
                     </div>
-                    <div style={{ textAlign: "right" }}>{it.quantity}</div>
+                    <div style={{ textAlign: "right" }}>
+                      <Input
+                        type='number'
+                        value={it.quantity}
+                        onChange={(e) => {
+                          const newQuantity = parseInt(e.target.value) || 1;
+                          updateQuantity(it.id, newQuantity);
+                        }}
+                        min={1}
+                        size='sm'
+                        width='60px'
+                        textAlign='right'
+                      />
+                    </div>
                     <div style={{ textAlign: "right", fontWeight: 700 }}>
                       ¥{subtotal.toLocaleString()}
                     </div>
                     <div style={{ display: "flex", justifyContent: "center" }}>
-                      <button
+                      <Button
                         onClick={() => handlePurchaseItem(it)}
                         disabled={purchasingItems.has(it.id)}
-                        style={{
-                          padding: "4px 8px",
-                          borderRadius: 4,
-                          background: purchasingItems.has(it.id)
-                            ? "#9ca3af"
-                            : "#2563eb",
-                          color: "#fff",
-                          border: "none",
-                          cursor: purchasingItems.has(it.id)
-                            ? "not-allowed"
-                            : "pointer",
-                          fontWeight: 700,
-                          fontSize: "12px",
-                        }}
+                        size='sm'
+                        colorPalette='blue'
+                        variant='solid'
+                        loading={purchasingItems.has(it.id)}
                       >
                         {purchasingItems.has(it.id) ? "購入中..." : "購入"}
-                      </button>
+                      </Button>
                     </div>
                     <div style={{ display: "flex", justifyContent: "center" }}>
-                      <button
+                      <Button
                         onClick={() => removeFromCart(it.id)}
-                        style={{
-                          padding: "4px 8px",
-                          borderRadius: 4,
-                          background: "#dc2626",
-                          color: "#fff",
-                          border: "none",
-                          cursor: "pointer",
-                          fontWeight: 700,
-                          fontSize: "12px",
-                        }}
+                        size='sm'
+                        colorPalette='red'
+                        variant='outline'
                       >
                         削除
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 );
@@ -327,6 +376,7 @@ export function SelectedItemsModal({
           )}
         </div>
       </div>
+      <Toaster />
     </div>
   );
 }
