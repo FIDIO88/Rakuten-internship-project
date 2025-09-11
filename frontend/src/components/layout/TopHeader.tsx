@@ -1,17 +1,9 @@
 "use client";
 import React from "react";
-import NextLink from "next/link";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
-import {
-  Box,
-  Flex,
-  Heading,
-  Text,
-  Link as ChakraLink,
-  Button,
-  HStack,
-} from "@chakra-ui/react";
+import { Box, Flex, Heading, Text, Button, HStack } from "@chakra-ui/react";
 import { UserMenu } from "./UserMenu";
 
 export const TopHeader: React.FC = () => {
@@ -50,22 +42,12 @@ export const TopHeader: React.FC = () => {
         {/* 左: ロゴ + タイトル + ボタン群（横並び） */}
         <Flex
           align='center'
-          gap={3}
+          gap={12}
           minW={0}
           direction={{ base: "column", md: "row" }}
         >
-          <Flex align='center' gap={3} minW={0}>
-            <ChakraLink
-              as={NextLink}
-              href='/'
-              aria-label='ホームに移動'
-              display='inline-flex'
-              alignItems='center'
-              // フォーカス枠を表示させたくないときの設定
-              _focus={{ boxShadow: "none", outline: "none" }}
-              _focusVisible={{ boxShadow: "none", outline: "none" }}
-              _active={{ boxShadow: "none", outline: "none" }}
-            >
+          <Link href='/' style={{ textDecoration: "none" }}>
+            <Flex align='center' gap={3} minW={0}>
               <Box boxSize='48px' flex='none' mr={2}>
                 <Image
                   src='/logo/logo.png'
@@ -73,38 +55,33 @@ export const TopHeader: React.FC = () => {
                   width={48}
                   height={48}
                   style={{ objectFit: "contain" }}
+                  className='rounded-xs'
                 />
               </Box>
-            </ChakraLink>
 
-            <Box minW={0}>
-              <Heading
-                as='h1'
-                fontSize={{ base: "lg", md: "2xl" }} // ← ここを変更して大きさを調整
-                lineHeight='1'
-                whiteSpace='nowrap'
-                overflow='hidden'
-                textOverflow='ellipsis'
-              >
-                デジタル備蓄棚
-              </Heading>
-              <Text fontSize='xs' opacity={0.85}>
-                Emergency Stockpile Management
-              </Text>
-            </Box>
-          </Flex>
-
+              <Box minW={0}>
+                <Heading
+                  as='h1'
+                  fontSize={{ base: "lg", md: "2xl" }} // ← ここを変更して大きさを調整
+                  lineHeight='1'
+                  whiteSpace='nowrap'
+                  overflow='hidden'
+                  textOverflow='ellipsis'
+                >
+                  デジタル備蓄棚
+                </Heading>
+                <Text fontSize='xs' opacity={0.85} mt={1}>
+                  Emergency Stockpile Management
+                </Text>
+              </Box>
+            </Flex>
+          </Link>
           {/* ボタン群をタイトルの横に配置（小画面では下に回る） */}
           <HStack mt={{ base: 3, md: 0 }} ml={{ base: 0, md: 2 }}>
             {navItems.map(({ href, label }) => {
               const active = href === activeRoot;
               return (
-                <ChakraLink
-                  key={href}
-                  as={NextLink}
-                  href={href}
-                  _hover={{ textDecoration: "none" }}
-                >
+                <Link href={href} style={{ textDecoration: "none" }} key={href}>
                   <Button
                     size={btnSize}
                     variant={active ? "solid" : "ghost"}
@@ -120,7 +97,7 @@ export const TopHeader: React.FC = () => {
                   >
                     {label}
                   </Button>
-                </ChakraLink>
+                </Link>
               );
             })}
           </HStack>
