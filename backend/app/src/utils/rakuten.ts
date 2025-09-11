@@ -100,7 +100,9 @@ async function fetchWithRetry(
 
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
-      console.log(`Fetch attempt ${attempt + 1}/${maxRetries + 1}: ${url}`);
+      if (attempt > 0) {
+        console.log(`Fetch attempt ${attempt + 1}/${maxRetries + 1}: ${url}`);
+      }
 
       const response = await fetch(url, {
         ...options,
