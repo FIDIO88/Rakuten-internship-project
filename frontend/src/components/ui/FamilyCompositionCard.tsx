@@ -1,0 +1,341 @@
+"use client";
+
+import { useMemo, useState, useEffect, useRef } from "react";
+import { Box, Text, VStack, Button, Flex } from "@chakra-ui/react";
+import {
+  getFamilyComposition,
+  updateFamilyComposition,
+  type FamilyComposition,
+} from "@/utils/family-api";
+import {
+  calculateRequiredStock,
+  type FamilyCounts,
+  type CategoryRequirement,
+} from "@/utils/calc-required-stock";
+import { useAuth } from "@providers/AuthProvider";
+import { useRouter } from "next/navigation";
+import {
+  CardTemplate,
+  CardHeader,
+  CardContent,
+  CardTitle,
+  NumberField,
+} from "@/components/atoms";
+
+interface FamilyCompositionCardProps {
+  onCalculationComplete?: (requirements: CategoryRequirement[]) => void;
+  onFamilyCompositionChange?: (composition: FamilyComposition) => void;
+}
+
+export function FamilyCompositionCard({
+  onCalculationComplete,
+  onFamilyCompositionChange,
+}: FamilyCompositionCardProps = {}) {
+  // 初期値を0に設定し、データ読み込み完了まで計算しない
+  const [adults, setAdults] = useState<number>(0);
+  const [children, setChildren] = useState<number>(0);
+  const [infants, setInfants] = useState<number>(0);
+  const [seniors, setSeniors] = useState<number>(0);
+  const [dogs, setDogs] = useState<number>(0);
+  const [cats, setCats] = useState<number>(0);
+  const [isLoading, setIsLoading] = useState<boolean>(true); // 初期状態はtrue
+  const [isUpdating, setIsUpdating] = useState<boolean>(false);
+  const [isInitialized, setIsInitialized] = useState<boolean>(false); // 初期化完了フラグ
+
+  const { authFetch } = useAuth();
+
+  // フォームフィールドの設定配列
+  const formFields = [
+    {
+      label: "幼児（3歳未満）",
+      icon: "🍼",
+      iconBgColor: "orange.100",
+      value: infants,
+      onChange: setInfants,
+    },
+    {
+      label: "子供（18歳未満）",
+      icon: "👶",
+      iconBgColor: "green.100",
+      value: children,
+      onChange: setChildren,
+    },
+    {
+      label: "大人（18歳以上）",
+      icon: "👤",
+      iconBgColor: "blue.100",
+      value: adults,
+      onChange: setAdults,
+    },
+    {
+      label: "高齢者（65歳以上）",
+      icon: "❤️",
+      iconBgColor: "purple.100",
+      value: seniors,
+      onChange: setSeniors,
+    },
+    {
+      label: "犬",
+      icon: "🐶",
+      iconBgColor: "yellow.100",
+      value: dogs,
+      onChange: setDogs,
+    },
+    {
+      label: "猫",
+      icon: "🐱",
+      iconBgColor: "pink.100",
+      value: cats,
+      onChange: setCats,
+    },
+  ];
+
+  // コールバック関数のref、useEffect依存関係の問題を回避
+  const onFamilyCompositionChangeRef = useRef(onFamilyCompositionChange);
+  onFamilyCompositionChangeRef.current = onFamilyCompositionChange;
+
+  const onCalculationCompleteRef = useRef(onCalculationComplete);
+  onCalculationCompleteRef.current = onCalculationComplete;
+
+  // 全家族メンバー（人間とペット）の合計
+  const totalMembers = useMemo(
+    () => adults + children + infants + seniors + dogs + cats,
+    [adults, children, infants, seniors, dogs, cats]
+  );
+
+  // 家族構成データの変更を通知（初期化完了後のみ）
+  useEffect(() => {
+    if (onFamilyCompositionChangeRef.current && isInitialized) {
+      const currentComposition: FamilyComposition = {
+        adults,
+        children,
+        infants,
+        seniors,
+        dogs,
+        cats,
+      };
+      onFamilyCompositionChangeRef.current(currentComposition);
+    }
+  }, [adults, children, infants, seniors, dogs, cats, isInitialized]);
+
+  // リアルタイム計算：数値変更時に自動的に備蓄量を計算（初期化完了後のみ）
+  useEffect(() => {
+    if (onCalculationCompleteRef.current && isInitialized) {
+      // 総人数をチェック
+      const totalMembers = adults + children + infants + seniors + dogs + cats;
+
+      if (totalMembers === 0) {
+        // 人数が0の場合は空の結果を返す
+        onCalculationCompleteRef.current([]);
+        return;
+      }
+
+      const familyCounts: FamilyCounts = {
+        adults,
+        minors: children, // children → minors への変換
+        toddlers: infants, // infants → toddlers への変換
+        seniors,
+        dogs,
+        cats,
+      };
+
+      const requirements = calculateRequiredStock(familyCounts);
+      // 計算結果を親コンポーネントに通知
+      onCalculationCompleteRef.current(requirements);
+    }
+  }, [adults, children, infants, seniors, dogs, cats, isInitialized]);
+
+  // 家族構成情報を取得
+  const fetchFamilyComposition = async () => {
+    setIsLoading(true);
+    try {
+      // 初期読み込みでは401を許容
+      const data = await getFamilyComposition(true);
+
+      if (data) {
+        // APIからデータを取得できた場合
+
+        // 各値が有効な数値かチェック
+        const isValidNumber = (val: unknown): val is number =>
+          typeof val === "number" && !isNaN(val) && isFinite(val);
+
+        setInfants(isValidNumber(data.infants) ? data.infants : 0);
+        setChildren(isValidNumber(data.children) ? data.children : 0);
+        setAdults(isValidNumber(data.adults) ? data.adults : 0);
+        setSeniors(isValidNumber(data.seniors) ? data.seniors : 0);
+        setCats(isValidNumber(data.cats) ? data.cats : 0);
+        setDogs(isValidNumber(data.dogs) ? data.dogs : 0);
+      } else {
+        // 認証されていない場合のデフォルト値
+        setAdults(2);
+        setChildren(1);
+        setInfants(0);
+        setSeniors(0);
+        setCats(0);
+        setDogs(0);
+      }
+    } catch (error) {
+      console.error("API呼び出しエラー:", error);
+      // エラー時はデフォルト値を設定
+      setAdults(2);
+      setChildren(1);
+      setInfants(0);
+      setSeniors(0);
+      setCats(0);
+      setDogs(0);
+    } finally {
+      setIsLoading(false);
+      setIsInitialized(true); // 初期化完了
+    }
+  };
+
+  // 家族構成情報を更新
+  const router = useRouter();
+  const handleUpdateFamilyComposition = async () => {
+    setIsUpdating(true);
+    try {
+      const composition: FamilyComposition = {
+        infants,
+        children,
+        adults,
+        seniors,
+        cats,
+        dogs,
+      };
+
+      await updateFamilyComposition(composition, authFetch);
+      router.push("/stock");
+    } catch (error) {
+      console.error("家族登録エラー:", error);
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  // コンポーネントマウント時に家族構成を取得
+  useEffect(() => {
+    fetchFamilyComposition();
+  }, []);
+
+  return (
+    <CardTemplate maxW='340px'>
+      <CardHeader>
+        <CardTitle>
+          <Flex align='center' gap={3}>
+            <Box
+              bg='blue.100'
+              p={2}
+              rounded='lg'
+              display='flex'
+              alignItems='center'
+              justifyContent='center'
+            >
+              <Text fontSize='xl' aria-hidden>
+                👪
+              </Text>
+            </Box>
+            <Box>
+              <Text>家族構成</Text>
+              {isLoading && (
+                <Text fontSize='xs' color='blue.500' fontWeight='normal'>
+                  読み込み中...
+                </Text>
+              )}
+            </Box>
+          </Flex>
+        </CardTitle>
+      </CardHeader>
+
+      <CardContent>
+        <VStack align='stretch' gap={8}>
+          <Box
+            p={3}
+            bg='blue.50'
+            rounded='lg'
+            border='1px solid'
+            borderColor='blue.100'
+          >
+            <Text
+              color='blue.700'
+              fontSize='sm'
+              textAlign='center'
+              fontWeight='medium'
+            >
+              {isLoading
+                ? "データを取得しています..."
+                : "各カテゴリの人数を入力してください"}
+            </Text>
+          </Box>
+
+          <VStack gap={4} align='stretch'>
+            {formFields.map((field, index) => (
+              <NumberField
+                key={`${field.label}-${index}`}
+                label={field.label}
+                icon={field.icon}
+                iconBgColor={field.iconBgColor}
+                value={field.value}
+                onChange={field.onChange}
+                disabled={isLoading}
+              />
+            ))}
+          </VStack>
+
+          {/* 合計と登録ボタンを同一行に配置 */}
+          <Flex pt={4} gap={3} w='full'>
+            {/* 合計表示 */}
+            <Box
+              w='calc(50% - 6px)'
+              px={4}
+              py={2.5}
+              bg='blue.50'
+              rounded='lg'
+              border='1px solid'
+              borderColor='blue.200'
+              display='flex'
+              alignItems='center'
+              justifyContent='center'
+            >
+              <Text
+                fontWeight='bold'
+                color='blue.700'
+                fontSize='sm'
+                textAlign='center'
+              >
+                合計: {totalMembers}名
+              </Text>
+            </Box>
+
+            {/* 登録ボタン */}
+            <Box w='calc(50% - 6px)'>
+              <Button
+                variant='solid'
+                colorPalette='blue'
+                size='md'
+                rounded='lg'
+                fontWeight='semibold'
+                bg='blue.500'
+                color='white'
+                w='full'
+                h='auto'
+                py={2.5}
+                _hover={{
+                  bg: "white",
+                  color: "blue.500",
+                  borderWidth: "1px",
+                  borderColor: "blue.500",
+                }}
+                transition='all 0.2s ease-in-out'
+                onClick={handleUpdateFamilyComposition}
+                loading={isUpdating}
+                disabled={isLoading || isUpdating}
+              >
+                {isUpdating ? "登録中..." : "家族登録"}
+              </Button>
+            </Box>
+          </Flex>
+        </VStack>
+      </CardContent>
+    </CardTemplate>
+  );
+}

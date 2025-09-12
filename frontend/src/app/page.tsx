@@ -1,43 +1,39 @@
 "use client";
-import { useState } from "react";
-import { Switch } from "@chakra-ui/react";
 
-async function fetchTest() {
-  const url = new URL("/api/v1", window.location.origin);
-  const res = await fetch(url.toString());
-  const json = await res.json();
-  console.log(json);
-}
+import { Container, VStack } from "@chakra-ui/react";
+import { PageHeader } from "@/components/atoms";
+import { SupplyCalculationLayout } from "@/components/feature/SupplyCalculationLayout";
+import { useSupplyCalculation } from "@/hooks/useSupplyCalculation";
 
 export default function Home() {
-  const [count, setCount] = useState<number>(0);
+  const {
+    currentFamilyComposition,
+    calculatedSupplies,
+    totalMembers,
+    isInitialized,
+    handleCalculationComplete,
+    handleFamilyCompositionChange,
+  } = useSupplyCalculation();
 
   return (
-    <main>
-      <div>
-        <h1>count: {count}</h1>
-        <button
-          onClick={() => {
-            setCount((prevCount) => prevCount + 1);
-          }}
-        >
-          increment
-        </button>
-        <button
-          onClick={() => {
-            fetchTest();
-          }}
-        >
-          Fetch Test
-        </button>
-      </div>
-      <div>
-        <Switch.Root>
-          <Switch.HiddenInput />
-          <Switch.Control bg={"gray.200"} _checked={{ bg: "rakuten.500" }} />
-          <Switch.Label>Activate Chakra</Switch.Label>
-        </Switch.Root>
-      </div>
-    </main>
+    <Container maxW='7xl' py={8}>
+      <VStack align='stretch' gap={8}>
+        {/* ヘッダー */}
+        <PageHeader
+          title='防災備蓄計算システム'
+          description='家族構成に基づいて必要な備蓄物資を計算します'
+        />
+
+        {/* メインコンテンツ */}
+        <SupplyCalculationLayout
+          currentFamilyComposition={currentFamilyComposition}
+          calculatedSupplies={calculatedSupplies}
+          totalMembers={totalMembers}
+          isInitialized={isInitialized}
+          onCalculationComplete={handleCalculationComplete}
+          onFamilyCompositionChange={handleFamilyCompositionChange}
+        />
+      </VStack>
+    </Container>
   );
 }

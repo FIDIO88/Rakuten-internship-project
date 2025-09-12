@@ -2,14 +2,21 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 
 import { ThemeProvider, Theme } from "@providers/ThemeProvider";
+import { AuthProvider } from "@/providers/AuthProvider";
+import { CartProvider } from "@/providers/CartProvider";
+import { AuthModal } from "@/components/auth/AuthModal";
 import { CheckClientThemeScript } from "@components/layout/CheckClientThemeScript";
 import { clsx } from "clsx";
 import "../styles/globals.css";
+
+import React from "react";
 
 export const metadata: Metadata = {
   title: "デジタル備蓄庫",
   description: "デジタル備蓄庫は、災害時に必要な物資を管理するアプリです。",
 };
+
+import { TopHeader } from "@/components/layout/TopHeader";
 
 export default async function RootLayout({
   children,
@@ -37,7 +44,13 @@ export default async function RootLayout({
           serverTheme={serverTheme}
           shouldSetCookie={shouldSetThemeCookie}
         >
-          {children}
+          <AuthProvider>
+            <CartProvider>
+              <AuthModal />
+              <TopHeader />
+              {children}
+            </CartProvider>
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

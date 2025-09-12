@@ -15,6 +15,23 @@ const nextConfig = {
   turbopack: {
     root: path.resolve(__dirname, ".."),
   },
+  // 外部画像ホストの許可設定
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "thumbnail.image.rakuten.co.jp",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "image.rakuten.co.jp",
+        port: "",
+        pathname: "/**",
+      },
+    ],
+  },
 } satisfies NextConfig;
 
 export default nextConfig;
